@@ -24,7 +24,7 @@ export const SellerHeading = ({
             <Chat
               user={user}
               seller={seller}
-              buttonClassNames="uppercase h-10"
+              buttonClassNames=" h-10"
               variant="filled"
               buttonSize="small"
             />

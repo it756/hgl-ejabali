@@ -1,17 +1,42 @@
 import 'server-only';
-import { cookies as nextCookies } from 'next/headers';
+import { cookies as nextCookies, headers as nextHeaders } from 'next/headers';
+
+/**
+ * The API rate limits per shopper, but every request reaches it from this
+ * server. These headers name the shopper's address; the API believes them only
+ * alongside the shared secret. The address comes from the hosting proxy, which
+ * must overwrite these headers rather than pass on what the browser sent.
+ */
+export const getShopperHeaders = async (): Promise<Record<string, string>> => {
+  const secret = process.env.STOREFRONT_SHARED_SECRET;
+
+  if (!secret) {
+    return {};
+  }
+
+  const requestHeaders = await nextHeaders();
+  const address =
+    requestHeaders.get('x-real-ip')?.trim() ||
+    requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim();
+
+  return {
+    'x-storefront-secret': secret,
+    ...(address ? { 'x-shopper-ip': address } : {}),
+  };
+};
 
 export const getAuthHeaders = async (): Promise<
   { authorization: string } | {}
 > => {
   const cookies = await nextCookies();
   const token = cookies.get('_medusa_jwt')?.value;
+  const shopperHeaders = await getShopperHeaders();
 
   if (!token) {
-    return {};
+    return shopperHeaders;
   }
 
-  return { authorization: `Bearer ${token}` };
+  return { authorization: `Bearer ${token}`, ...shopperHeaders };
 };
 
 export const getCacheTag = async (

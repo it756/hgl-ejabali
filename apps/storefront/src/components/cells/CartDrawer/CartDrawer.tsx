@@ -27,7 +27,7 @@ export const CartDrawer = () => {
     <Dialog open={isDrawerOpen} onClose={closeDrawer} className="relative z-50">
       <DialogBackdrop
         transition
-        className="fixed inset-0 bg-black/20 transition-opacity duration-200 ease-out data-[closed]:opacity-0"
+        className="fixed inset-0 bg-overlay transition-opacity duration-200 ease-out data-[closed]:opacity-0"
       />
       <div className="fixed inset-y-0 right-0 flex w-full max-w-md">
         <DialogPanel
@@ -36,7 +36,7 @@ export const CartDrawer = () => {
           data-testid="cart-drawer"
         >
           <div className="flex items-center justify-between border-b px-4 py-4">
-            <DialogTitle className="heading-md uppercase">Cart</DialogTitle>
+            <DialogTitle className="heading-md">Cart</DialogTitle>
             <button
               type="button"
               onClick={closeDrawer}
@@ -79,7 +79,7 @@ const CartDrawerContent = () => {
         className="flex flex-1 flex-col items-center justify-center gap-6 px-8 text-center"
         data-testid="cart-drawer-empty"
       >
-        <h3 className="heading-md uppercase">Your cart is empty</h3>
+        <h3 className="heading-md">Your cart is empty</h3>
         <LocalizedClientLink href="/categories" onClick={closeDrawer}>
           <Button className="px-8 py-3" data-testid="cart-drawer-continue-shopping">
             Continue shopping
@@ -204,7 +204,7 @@ const CartDrawerLine = ({
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="heading-xs truncate uppercase">{item.product_title}</h3>
+            <h3 className="heading-xs truncate">{item.product_title}</h3>
             <div className="label-sm text-secondary">
               {options.map(([title, value]) => (
                 <p key={title}>

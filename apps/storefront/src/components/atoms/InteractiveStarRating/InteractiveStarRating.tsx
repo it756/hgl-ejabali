@@ -42,7 +42,7 @@ export const InteractiveStarRating = ({
             <StarIcon
               size={24}
               className={cn(
-                isActive ? "[&>path]:fill-secondary" : "[&>path]:fill-gray-200"
+                isActive ? "[&>path]:fill-secondary" : "[&>path]:fill-disabled"
               )}
             />
           </button>

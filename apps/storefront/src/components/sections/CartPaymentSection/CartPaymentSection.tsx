@@ -113,7 +113,7 @@ const CartPaymentSection = ({
   const isEditEnabled = !isOpen && !!cart?.payment_collection?.payment_sessions?.length;
 
   return (
-    <div className="bg-ui-bg-interactive rounded-sm border p-4" data-testid="checkout-step-payment">
+    <div className="bg-action rounded-sm border p-4" data-testid="checkout-step-payment">
       <div className="mb-6 flex flex-row items-center justify-between">
         <Heading
           level="h2"
@@ -168,9 +168,9 @@ const CartPaymentSection = ({
 
           {paidByGiftcard && (
             <div className="flex w-1/3 flex-col">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">Payment method</Text>
+              <Text className="txt-medium-plus text-primary mb-1">Payment method</Text>
               <Text
-                className="txt-medium text-ui-fg-subtle"
+                className="txt-medium text-secondary"
                 data-testid="payment-method-summary"
               >
                 Gift card
@@ -199,21 +199,21 @@ const CartPaymentSection = ({
           {cart && paymentReady && activeSession ? (
             <div className="flex w-full items-start gap-x-1">
               <div className="flex w-1/3 flex-col">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">Payment method</Text>
+                <Text className="txt-medium-plus text-primary mb-1">Payment method</Text>
                 <Text
-                  className="txt-medium text-ui-fg-subtle"
+                  className="txt-medium text-secondary"
                   data-testid="payment-method-summary"
                 >
                   {paymentInfoMap[activeSession?.provider_id]?.title || activeSession?.provider_id}
                 </Text>
               </div>
               <div className="flex w-1/3 flex-col">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">Payment details</Text>
+                <Text className="txt-medium-plus text-primary mb-1">Payment details</Text>
                 <div
-                  className="txt-medium text-ui-fg-subtle flex items-center gap-2"
+                  className="txt-medium text-secondary flex items-center gap-2"
                   data-testid="payment-details-summary"
                 >
-                  <Container className="bg-ui-button-neutral-hover flex h-7 w-fit items-center p-2"     data-testid="payment-details-summary">
+                  <Container className="bg-action-secondary-hover flex h-7 w-fit items-center p-2"     data-testid="payment-details-summary">
                     {paymentInfoMap[selectedPaymentMethod]?.icon || <CreditCard />}
                   </Container>
                   <Text>
@@ -226,9 +226,9 @@ const CartPaymentSection = ({
             </div>
           ) : paidByGiftcard ? (
             <div className="flex w-1/3 flex-col">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">Payment method</Text>
+              <Text className="txt-medium-plus text-primary mb-1">Payment method</Text>
               <Text
-                className="txt-medium text-ui-fg-subtle"
+                className="txt-medium text-secondary"
                 data-testid="payment-method-summary"
               >
                 Gift card

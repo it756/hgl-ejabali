@@ -35,7 +35,7 @@ export const Accordion = ({
         onClick={openHandler}
         className="flex justify-between items-center cursor-pointer px-2"
       >
-        <h4 className="label-lg uppercase">{heading}</h4>
+        <h4 className="label-lg">{heading}</h4>
         <CollapseIcon
           size={20}
           className={cn("transition-all duration-300", isOpen && "rotate-180")}

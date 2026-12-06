@@ -11,13 +11,11 @@ import { ProductSearchSidebar } from "./ProductSearchSidebar/ProductSearchSideba
 import { ProductListingActiveFilters } from "./ProductListingActiveFilters/ProductListingActiveFilters"
 import { Header } from "./Header/Header"
 import { Footer } from "./Footer/Footer"
-import { GalleryCarousel } from "./GalleryCarousel/GalleryCarousel"
 import { SellerHeading } from "./SellerHeading/SellerHeading"
 import { SellerFooter } from "./SellerFooter/SellerFooter"
 import { SellerTabs } from "./SellerTabs/SellerTabs"
 import { CartSummary } from "./CartSummary/CartSummary"
 import { CartItems } from "./CartItems/CartItems"
-import { HomeProductsCarousel } from "./HomeProductsCarousel/HomeProductsCarousel"
 import { ProductGallery } from "./ProductGallery/ProductGallery"
 import { ProductDetails } from "./ProductDetails/ProductDetails"
 import { CompareOffersModal } from "./CompareOffersModal/CompareOffersModal"
@@ -37,13 +35,11 @@ export {
   ProductListingActiveFilters,
   Header,
   Footer,
-  GalleryCarousel,
   SellerHeading,
   SellerFooter,
   SellerTabs,
   CartSummary,
   CartItems,
-  HomeProductsCarousel,
   ProductGallery,
   ProductDetails,
   CompareOffersModal,

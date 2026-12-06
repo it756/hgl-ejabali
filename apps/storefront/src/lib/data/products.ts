@@ -8,8 +8,9 @@ import { sdk } from '../client';
 import { CACHE_TAGS, cacheFailedRead } from './cache-tags';
 import { getRegion, retrieveRegion } from './regions';
 
-const PRODUCT_LIST_FIELDS =
-  '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*attribute_values,*attribute_values.attribute';
+// *categories lets a product page pick its category theme.
+export const PRODUCT_LIST_FIELDS =
+  '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*attribute_values,*attribute_values.attribute,*categories';
 
 export type SearchFacetBucket = { value: string; count: number };
 
@@ -48,7 +49,7 @@ const queryProducts = (query: Record<string, unknown>) =>
 export const getSearchFacets = async (): Promise<SearchFacets> => {
   'use cache';
   cacheLife('hours');
-  cacheTag(CACHE_TAGS.products);
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.attributes);
 
   const { product_attributes } = await (
     sdk.store.productAttributes.query({

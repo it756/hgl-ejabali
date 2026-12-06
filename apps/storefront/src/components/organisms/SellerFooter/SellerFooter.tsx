@@ -22,7 +22,6 @@ export const SellerFooter = ({ seller }: { seller: SellerDTO }) => {
       <Button
         variant="text"
         size="large"
-        className="uppercase"
         onClick={() => setOpenModal(true)}
       >
         Report Seller

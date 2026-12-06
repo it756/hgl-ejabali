@@ -1,5 +1,18 @@
 import { defineMiddlewares } from "@medusajs/medusa";
 
+import { storeWishlistMiddlewares } from "./store/wishlist/middlewares";
+import { applyGroupAttributeFilters } from "./utils/group-filter/middleware";
+import { rateLimit } from "./utils/rate-limit/middleware";
+
 export default defineMiddlewares({
-    routes: [],
+  routes: [
+    { matcher: "/store*", middlewares: [rateLimit] },
+    { matcher: "/auth/customer*", middlewares: [rateLimit] },
+    {
+      matcher: "/store/products",
+      method: ["GET"],
+      middlewares: [applyGroupAttributeFilters],
+    },
+    ...storeWishlistMiddlewares,
+  ],
 });

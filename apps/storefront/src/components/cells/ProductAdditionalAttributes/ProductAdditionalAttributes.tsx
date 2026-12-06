@@ -1,28 +1,39 @@
-import { ProductPageAccordion } from '@/components/molecules/ProductPageAccordion/ProductPageAccordion';
-import { AdditionalAttributeProps } from "@/types/product"
+/** A product attribute as returned on `product.attributes` by the store API. */
+export type ProductAttribute = {
+  id: string;
+  name: string;
+  rank?: number | null;
+  values?: { id: string; name: string }[] | null;
+};
 
-export const ProductAdditionalAttributes = ({
-  attributes,
-}: {
-  attributes: AdditionalAttributeProps[]
-}) => {
+/** Product attributes as a specification table: label on the left, value on the right. */
+export const ProductAdditionalAttributes = ({ attributes }: { attributes: ProductAttribute[] }) => {
+  const rows = (attributes ?? [])
+    .filter((attribute) => attribute?.name && attribute.values?.length)
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
 
-  if (!attributes?.length) return null
-
-  const nonEmptyAttributes = attributes.filter((attribute) => !!attribute && attribute.id)
+  if (!rows.length) return null;
 
   return (
-    <ProductPageAccordion heading="Additional attributes" defaultOpen={false} data-testid="product-additional-attributes-section">
-      {nonEmptyAttributes.map((attribute) => (
-        <div
-          key={attribute.id}
-          className="border rounded-sm grid grid-cols-2 text-center label-md"
-          data-testid={`product-attribute-${attribute.attribute?.name?.toLowerCase().replace(/\s+/g, '-')}`}
-        >
-          <div className="border-r py-3">{attribute.attribute?.name}</div>
-          <div className="py-3">{attribute.value}</div>
-        </div>
-      ))}
-    </ProductPageAccordion>
-  )
-}
+    <section
+      aria-label="Specifications"
+      data-testid="product-additional-attributes-section"
+    >
+      <h2 className="label-caps mb-2 text-secondary">Specifications</h2>
+      <dl className="divide-y border-y">
+        {rows.map((attribute) => (
+          <div
+            key={attribute.id}
+            className="flex items-baseline justify-between gap-6 py-3"
+            data-testid={`product-attribute-${attribute.name.toLowerCase().replace(/\s+/g, '-')}`}
+          >
+            <dt className="label-md text-primary">{attribute.name}</dt>
+            <dd className="text-md text-right text-secondary">
+              {attribute.values!.map(({ name }) => name).join(', ')}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+};

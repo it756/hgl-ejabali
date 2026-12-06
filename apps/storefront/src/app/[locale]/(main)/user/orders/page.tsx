@@ -77,14 +77,14 @@ async function UserPageContent({
           className="space-y-8 md:col-span-3"
           data-testid="orders-container"
         >
-          <h1 className="heading-md uppercase">Orders</h1>
+          <h1 className="heading-md">Orders</h1>
           {isEmpty(orders) ? (
             <div
               className="text-center"
               data-testid="orders-empty-state"
             >
               <h3
-                className="heading-lg uppercase text-primary"
+                className="heading-lg text-primary"
                 data-testid="no-orders-heading"
               >
                 No orders

@@ -3,14 +3,13 @@ import { ProductDetailsHeader } from '@/components/cells/ProductDetailsHeader/Pr
 import { ProductDetailsSeller } from '@/components/cells/ProductDetailsSeller/ProductDetailsSeller';
 import { ProductDetailsShipping } from '@/components/cells/ProductDetailsShipping/ProductDetailsShipping';
 import { ProductPageDetails } from '@/components/cells/ProductPageDetails/ProductPageDetails';
-import { ProductAdditionalAttributes } from '@/components/cells/ProductAdditionalAttributes/ProductAdditionalAttributes';
 
+import type { ProductRating } from "@/lib/data/ratings"
 import {
   getBuyboxWinner,
   rankOffers,
   StoreOffer,
 } from "@/lib/helpers/buybox"
-import { AdditionalAttributeProps } from "@/types/product"
 import { HttpTypes } from "@medusajs/types"
 
 export const ProductDetails = ({
@@ -18,13 +17,13 @@ export const ProductDetails = ({
   locale,
   offers = [],
   user,
+  rating,
 }: {
-  product: HttpTypes.StoreProduct & {
-    attribute_values?: AdditionalAttributeProps[]
-  }
+  product: HttpTypes.StoreProduct
   locale: string
   offers?: StoreOffer[]
   user: HttpTypes.StoreCustomer | null
+  rating?: ProductRating
 }) => {
   // Master products have no seller; the seller shown comes from the buybox
   // winning offer.
@@ -38,13 +37,13 @@ export const ProductDetails = ({
         user={user}
         offers={offers}
         seller={seller}
+        rating={rating}
       />
-      <ProductPageDetails details={product?.description || ""} />
-      <ProductAdditionalAttributes
-        attributes={product?.attribute_values || []}
-      />
-      <ProductDetailsShipping />
-      <ProductDetailsSeller seller={seller} />
+      <div className="mt-8 border-t">
+        <ProductPageDetails details={product?.description || ""} />
+        <ProductDetailsShipping />
+        <ProductDetailsSeller seller={seller} />
+      </div>
       <ProductDetailsFooter
         tags={product?.tags || []}
         posted={product?.created_at}

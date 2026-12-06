@@ -75,7 +75,7 @@ export function Input({
 
         <input
           className={cn(
-            "w-full px-[16px] py-[12px] border rounded-sm bg-component-secondary focus:border-primary focus:outline-none focus:ring-0",
+            "text-md w-full rounded-sm border bg-component px-[16px] py-[12px] text-primary placeholder:text-secondary focus:border-action focus:outline-none focus:ring-0",
             error && "border-negative focus:border-negative",
             props.disabled && "bg-disabled cursor-not-allowed",
             paddingY,
@@ -100,7 +100,7 @@ export function Input({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="text-ui-fg-subtle px-4 focus:outline-none transition-all duration-150 outline-none focus:text-ui-fg-base absolute right-0 top-4"
+            className="absolute right-0 top-4 px-4 text-secondary transition-colors duration-150 hover:text-primary"
             data-testid={dataTestId ? `${dataTestId}-password-button` : 'input-password-button'}
           >
             {showPassword ? <EyeMini /> : <EyeSlashMini />}

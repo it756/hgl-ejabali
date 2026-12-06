@@ -50,7 +50,9 @@ export const listCategories = async ({ query }: Partial<CategoriesProps> = {}) =
 
   return {
     parentCategories,
-    categories: mainCategoriesWithChildren
+    categories: mainCategoriesWithChildren,
+    // Every category, flat, for helpers that work at any depth.
+    allCategories
   };
 };
 

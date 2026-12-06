@@ -27,7 +27,7 @@ export const OrderReturnRequests = ({
   if (isEmpty(processedReturns)) {
     return (
       <div className="mt-8" data-testid="order-return-requests-empty-state">
-        <Heading level="h2" className="uppercase text-center heading-lg" data-testid="no-returns-heading">
+        <Heading level="h2" className="text-center heading-lg" data-testid="no-returns-heading">
           No returns
         </Heading>
         <p className="text-center text-secondary w-96 mt-8 mx-auto" data-testid="no-returns-description">

@@ -2,12 +2,37 @@ import { cn } from "@/lib/utils"
 
 import Spinner from "@/icons/spinner"
 
+export type ButtonVariant = "filled" | "outlined" | "tonal" | "text" | "destructive"
+
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "filled" | "tonal" | "text" | "destructive"
+  variant?: ButtonVariant
   size?: "small" | "large"
   loading?: boolean
   "data-testid"?: string
 }
+
+const baseClasses =
+  "label-md rounded-sm transition-colors duration-150 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-disabled"
+
+// Shared with links that must look like buttons (for example "Choose options" on a product card).
+export const buttonVariantClasses: Record<ButtonVariant, string> = {
+  filled: "bg-action text-action-on-primary hover:bg-action-hover active:bg-action-pressed",
+  outlined:
+    "border border-action bg-transparent text-primary hover:bg-action-secondary-hover active:bg-action-secondary-pressed",
+  tonal:
+    "bg-action-secondary text-action-on-secondary hover:bg-action-secondary-hover active:bg-action-secondary-pressed",
+  text: "bg-transparent text-primary hover:bg-action-secondary-hover active:bg-action-secondary-pressed",
+  destructive:
+    "bg-negative text-negative-on-primary hover:bg-negative-hover active:bg-negative-pressed",
+}
+
+export const buttonSizeClasses = {
+  small: "px-[16px] py-[8px]",
+  large: "px-[24px] py-[8px]",
+}
+
+export const buttonClasses = (variant: ButtonVariant = "filled", size: "small" | "large" = "small") =>
+  cn(buttonVariantClasses[variant], buttonSizeClasses[size], baseClasses)
 
 export function Button({
   children,
@@ -19,33 +44,12 @@ export function Button({
   "data-testid": dataTestId,
   ...props
 }: ButtonProps) {
-  const baseClasses =
-    "text-md button-text rounded-sm disabled:bg-disabled disabled:text-disabled dark:bg-action-tertiary dark:hover:bg-action-tertiary-hover dark:active:bg-action-tertiary-pressed dark:disabled:bg-disabled"
-
-  const variantClasses = {
-    filled: `bg-action text-action-on-primary hover:bg-action-hover active:bg-action-pressed ${
-      loading && "button-text-filled"
-    }`,
-    tonal:
-      "bg-action-secondary hover:bg-action-secondary-hover active:bg-action-secondary-pressed text-action-on-secondary",
-    text: "bg-primary dark:bg-primary hover:bg-action-secondary-hover active:bg-action-secondary-pressed text-primary",
-    destructive: `text-negative-on-primary bg-negative hover:bg-negative-hover active:bg-negative-pressed ${
-      loading && "button-text-filled"
-    }`,
-  }
-
-  const sizeClasses = {
-    small: "px-[16px] py-[8px]",
-    large: "px-[24px] py-[8px]",
-  }
-
   return (
     <button
       disabled={disabled}
       className={cn(
-        variantClasses[variant],
-        sizeClasses[size],
-        baseClasses,
+        buttonClasses(variant, size),
+        loading && (variant === "filled" || variant === "destructive") && "button-text-filled",
         className
       )}
       data-testid={dataTestId ?? `button-${variant}-${size}`}

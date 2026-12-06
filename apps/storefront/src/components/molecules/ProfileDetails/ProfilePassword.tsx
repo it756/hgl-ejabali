@@ -26,12 +26,12 @@ export const ProfilePassword = ({
   return (
     <>
       <Card className="bg-secondary p-4 flex justify-between items-center mt-8">
-        <Heading level="h2" className="heading-sm uppercase">
+        <Heading level="h2" className="heading-sm">
           Password
         </Heading>
         <Button
           variant="tonal"
-          className="uppercase flex items-center gap-2 font-semibold"
+          className="flex items-center gap-2 font-semibold"
           onClick={() => setShowForm(true)}
         >
           Change password
@@ -54,7 +54,7 @@ export const ProfilePassword = ({
         <Modal heading="Change password" onClose={() => setShowForm(false)}>
           <div className="flex p-4 justify-center">
             <Button
-              className="uppercase py-3 px-6 !font-semibold"
+              className="py-3 px-6 !font-semibold"
               onClick={handleSendResetPasswordEmail}
             >
               Send reset password email

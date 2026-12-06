@@ -43,7 +43,7 @@ export const Item = ({
       <div className="w-full p-2">
         <div className="flex justify-between lg:mb-4">
           <div className="w-[150px] md:w-[200px] lg:w-[300px] xl:w-[calc(100%-120px)] mb-6">
-            <h3 className="heading-xs uppercase truncate">
+            <h3 className="heading-xs truncate">
               {item.subtitle} {item.title}
             </h3>
           </div>

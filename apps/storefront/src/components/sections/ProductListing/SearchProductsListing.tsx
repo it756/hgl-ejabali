@@ -3,6 +3,8 @@ import { Suspense } from "react"
 import ProductListingNoResultsView from "@/components/molecules/ProductListingNoResultsView/ProductListingNoResultsView"
 import ProductListingProductsView from "@/components/molecules/ProductListingProductsView/ProductListingProductsView"
 import { ProductListingActiveFilters } from "@/components/organisms/ProductListingActiveFilters/ProductListingActiveFilters"
+import { SkeletonProductCard } from "@/components/organisms/ProductCard/SkeletonProductCard"
+import { productGridClasses } from "@/components/organisms/ProductGrid/grid-classes"
 import { ProductSearchSidebar } from "@/components/organisms/ProductSearchSidebar/ProductSearchSidebar"
 import { ProductsPagination } from "@/components/organisms/ProductsPagination/ProductsPagination"
 import { PRODUCT_LIMIT } from "@/const"
@@ -38,7 +40,7 @@ export const SearchProductsListing = ({
         <ProductListingActiveFilters />
       </Suspense>
     </div>
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
       <aside className="md:col-span-1">
         <Suspense fallback={null}>
           <ListingFacets />
@@ -104,9 +106,9 @@ const ListingResults = async ({
 
   return (
     <>
-      <div className="my-4 label-md" data-testid="product-listing-count">{`${count} listings`}</div>
+      <div className="label-md my-4 text-secondary" data-testid="product-listing-count">{`${count} ${count === 1 ? "product" : "products"}`}</div>
       {products.length ? (
-        <ProductListingProductsView products={products} />
+        <ProductListingProductsView products={products} locale={locale} />
       ) : (
         <ProductListingNoResultsView />
       )}
@@ -120,12 +122,11 @@ const ListingResults = async ({
 const ListingResultsSkeleton = () => (
   <div aria-busy="true" data-testid="product-listing-results-skeleton">
     <div className="my-4 h-5 w-24 animate-pulse rounded-sm bg-secondary" />
-    <ul className="flex flex-wrap gap-4">
-      {Array.from({ length: 8 }, (_, index) => (
-        <li
-          key={index}
-          className="h-[420px] w-full min-w-[250px] animate-pulse rounded-sm bg-secondary lg:w-[calc(25%-1rem)]"
-        />
+    <ul className={productGridClasses("narrow")}>
+      {Array.from({ length: 6 }, (_, index) => (
+        <li key={index}>
+          <SkeletonProductCard />
+        </li>
       ))}
     </ul>
   </div>

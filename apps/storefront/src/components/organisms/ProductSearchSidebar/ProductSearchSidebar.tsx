@@ -49,7 +49,7 @@ export const ProductSearchSidebar = ({ facets }: { facets: SearchFacets }) => {
 
   return isMobile ? (
     <>
-      <Button onClick={() => setIsOpen(true)} className="w-full uppercase mb-4">
+      <Button onClick={() => setIsOpen(true)} className="w-full mb-4">
         Filters
       </Button>
       {isOpen && (

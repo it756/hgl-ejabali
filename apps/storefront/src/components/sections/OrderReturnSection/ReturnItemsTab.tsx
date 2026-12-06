@@ -89,11 +89,11 @@ export const ReturnItemsTab = ({
                   <div className="relative">
                     <ListboxButton
                       className={cn(
-                        "relative w-full flex justify-between items-center px-4 h-12 bg-component-secondary text-left  cursor-default focus:outline-none border rounded-lg focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-white focus-visible:ring-offset-gray-300 focus-visible:ring-offset-2 focus-visible:border-gray-300 text-base-regular",
+                        "relative w-full flex justify-between items-center px-4 h-12 bg-component-secondary text-left cursor-default focus:outline-none border rounded-lg focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-offset-2 focus-visible:border-action text-base-regular",
                         error &&
                           !selectedItems.find((i) => i.line_item_id === item.id)
                             ?.reason_id &&
-                          "border-red-700"
+                          "border-negative"
                       )}
                     >
                       {({ open }) => (
@@ -115,12 +115,12 @@ export const ReturnItemsTab = ({
                         </>
                       )}
                     </ListboxButton>
-                    <ListboxOptions className="absolute z-20 w-full overflow-auto text-small-regular bg-white border rounded-lg border-top-0 max-h-60 focus:outline-none sm:text-sm">
+                    <ListboxOptions className="absolute z-20 w-full overflow-auto text-small-regular bg-primary border rounded-lg border-top-0 max-h-60 focus:outline-none sm:text-sm">
                       {returnReasons.map((reason) => (
                         <ListboxOption
                           key={reason.id}
                           value={reason.id}
-                          className="cursor-default select-none relative pl-6 pr-10 hover:bg-gray-50 py-4 border-b"
+                          className="cursor-default select-none relative pl-6 pr-10 hover:bg-action-secondary-hover py-4 border-b"
                         >
                           {reason.label}
                         </ListboxOption>
@@ -129,7 +129,7 @@ export const ReturnItemsTab = ({
                     {error &&
                       !selectedItems.find((i) => i.line_item_id === item.id)
                         ?.reason_id && (
-                        <p className="absolute -bottom-6 text-red-700 label-md">
+                        <p className="absolute -bottom-6 text-negative label-md">
                           Please select reason
                         </p>
                       )}

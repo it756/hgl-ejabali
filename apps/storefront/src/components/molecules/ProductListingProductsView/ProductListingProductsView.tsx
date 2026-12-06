@@ -1,26 +1,20 @@
 import { HttpTypes } from "@medusajs/types"
-import { ProductCard } from '@/components/organisms/ProductCard/ProductCard';
+
+import { ProductGrid } from "@/components/organisms/ProductGrid/ProductGrid"
 
 interface Props {
   products: HttpTypes.StoreProduct[]
+  locale: string
 }
 
-const ProductListingProductsView = ({ products }: Props) => (
-  <div className="w-full">
-    <ul className="flex flex-wrap gap-4">
-      {products.map(
-        (product) =>
-           (
-            <li key={product.id} className="w-full lg:w-[calc(25%-1rem)] min-w-[250px]">
-              <ProductCard
-                product={product}
-                className="w-full h-full lg:w-full min-w-0"
-              />
-            </li>
-          )
-      )}
-    </ul>
-  </div>
+const ProductListingProductsView = ({ products, locale }: Props) => (
+  <ProductGrid
+    products={products}
+    locale={locale}
+    columns="narrow"
+    priorityCount={3}
+    data-testid="product-listing-grid"
+  />
 )
 
 export default ProductListingProductsView

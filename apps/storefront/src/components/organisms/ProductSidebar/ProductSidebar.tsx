@@ -33,7 +33,7 @@ export const ProductSidebar = () => {
               className="mb-4 flex items-center justify-between border-y p-4"
               data-testid="sidebar-filter-header"
             >
-              <h3 className="heading-md uppercase">Filters</h3>
+              <h3 className="heading-md">Filters</h3>
               <div
                 onClick={() => setFilterModal(false)}
                 className="cursor-pointer"
@@ -62,7 +62,7 @@ export const ProductSidebar = () => {
           data-testid="sidebar-actions"
         >
           <Button
-            className="label-sm w-1/2 uppercase"
+            className="label-sm w-1/2"
             variant="tonal"
             onClick={() => clearAllFilters()}
             data-testid="sidebar-clear-all-button"
@@ -70,7 +70,7 @@ export const ProductSidebar = () => {
             Clear all
           </Button>
           <Button
-            className="label-sm w-1/2 uppercase"
+            className="label-sm w-1/2"
             onClick={() => setFilterModal(false)}
             data-testid="sidebar-view-listings-button"
           >

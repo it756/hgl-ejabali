@@ -43,7 +43,7 @@ export const OrderTimeline = ({ currentStatus }: OrderTimelineProps) => {
             >
               <span
                 className={cn(
-                  "heading-xs text-primary -translate-y-4 uppercase whitespace-nowrap",
+                  "heading-xs text-primary -translate-y-4 whitespace-nowrap",
                   isActive ? "text-[#1B1B1B]" : "text-[#EEEEEE]"
                 )}
               >

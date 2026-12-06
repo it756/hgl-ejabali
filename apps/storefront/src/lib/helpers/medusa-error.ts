@@ -1,4 +1,9 @@
 export default function medusaError(error: any): never {
+  // A rate-limit refusal already carries a message written for the shopper.
+  if (error?.status === 429 && error.message) {
+    throw new Error(error.message)
+  }
+
   if (error.response) {
     const u = new URL(error.config.url, error.config.baseURL)
     console.error("Resource:", u.toString())

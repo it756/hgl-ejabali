@@ -14,13 +14,13 @@ export const ProfileDetails = ({ user }: { user: HttpTypes.StoreCustomer }) => {
   return (
     <>
       <Card className="bg-secondary p-4 flex justify-between items-center" data-testid="profile-details-header">
-        <Heading level="h2" className="heading-sm uppercase" data-testid="profile-details-heading">
+        <Heading level="h2" className="heading-sm" data-testid="profile-details-heading">
           Profile details
         </Heading>
         <Button
           variant="tonal"
           onClick={() => setShowForm(true)}
-          className="uppercase flex items-center gap-2 font-semibold"
+          className="flex items-center gap-2 font-semibold"
           data-testid="profile-edit-button"
         >
           <PencilSquare />

@@ -6,6 +6,8 @@ import { isManual } from "../../../lib/constants"
 import SkeletonCardDetails from "./SkeletonCardDetails"
 import { CardElement } from "@stripe/react-stripe-js"
 import { StripeCardElementOptions } from "@stripe/stripe-js"
+import { resolveTokenColor } from "@/lib/theme/token-color"
+import { useColorMode } from "@/lib/theme/use-color-mode"
 import PaymentTest from "./PaymentTest"
 import { StripeContext } from "./StripeWrapper"
 
@@ -38,7 +40,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
         }
       )}
     >
-      <div className="flex items-center justify-between ">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-x-4">
           <Radio value={selectedPaymentOptionId === paymentProviderId} />
           <Text className="text-base-regular">
@@ -48,7 +50,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
             <PaymentTest className="hidden small:block" />
           )}
         </div>
-        <span className="justify-self-end text-ui-fg-base">
+        <span className="justify-self-end text-primary">
           {paymentInfoMap[paymentProviderId]?.icon}
         </span>
       </div>
@@ -76,23 +78,26 @@ export const StripeCardContainer = ({
   setCardComplete: (complete: boolean) => void
 }) => {
   const stripeReady = useContext(StripeContext)
+  const { mode } = useColorMode()
 
+  // The card field is drawn inside Stripe's frame, so it is given resolved colours and
+  // rebuilt when the colour mode changes.
   const useOptions: StripeCardElementOptions = useMemo(() => {
     return {
       style: {
         base: {
           fontFamily: "Inter, sans-serif",
-          color: "#424270",
+          color: resolveTokenColor("--content-primary", "#090909"),
           "::placeholder": {
-            color: "rgb(107 114 128)",
+            color: resolveTokenColor("--content-secondary", "#525252"),
           },
         },
       },
       classes: {
-        base: "pt-3 pb-1 block w-full h-11 px-4 mt-0 bg-ui-bg-field border rounded-md appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active border-ui-border-base hover:bg-ui-bg-field-hover transition-all duration-300 ease-in-out",
+        base: "mt-0 block h-11 w-full appearance-none rounded-sm border bg-component px-4 pb-1 pt-3 transition-colors duration-150",
       },
     }
-  }, [])
+  }, [mode])
 
   return (
     <PaymentContainer
@@ -104,7 +109,7 @@ export const StripeCardContainer = ({
       {selectedPaymentOptionId === paymentProviderId &&
         (stripeReady ? (
           <div className="my-4 transition-all duration-150 ease-in-out">
-            <Text className="txt-medium-plus text-ui-fg-base mb-1">
+            <Text className="txt-medium-plus text-primary mb-1">
               Enter your card details:
             </Text>
             <CardElement

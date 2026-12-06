@@ -24,8 +24,8 @@ const OrderTotals: React.FC<CartTotalsProps> = ({ totals }) => {
   } = totals
 
   return (
-    <div className="border rounded-sm p-4 bg-white">
-      <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
+    <div className="border rounded-sm p-4 bg-primary">
+      <div className="flex flex-col gap-y-2 txt-medium text-secondary">
         <div className="flex items-center justify-between">
           <span className="flex gap-x-1 items-center">Items</span>
           <span data-testid="cart-subtotal" data-value={item_total || 0}>
@@ -42,7 +42,7 @@ const OrderTotals: React.FC<CartTotalsProps> = ({ totals }) => {
           <div className="flex items-center justify-between">
             <span>Gift card</span>
             <span
-              className="text-ui-fg-interactive"
+              className="text-action"
               data-testid="cart-gift-card-amount"
               data-value={gift_card_total || 0}
             >
@@ -52,8 +52,8 @@ const OrderTotals: React.FC<CartTotalsProps> = ({ totals }) => {
           </div>
         )}
       </div>
-      <div className="h-px w-full border-b border-gray-200 my-4" />
-      <div className="flex items-center justify-between text-ui-fg-base mb-2 txt-medium ">
+      <div className="h-px w-full border-b border-primary my-4" />
+      <div className="flex items-center justify-between text-primary mb-2 txt-medium">
         <span>Total</span>
         <span
           className="txt-xlarge-plus"

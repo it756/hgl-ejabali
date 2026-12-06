@@ -638,7 +638,14 @@ export type Routes = {
                 calculate: typeof import("@medusajs/medusa/api/store/shipping-options/[id]/calculate/route");
             };
         };
+        browseSummary: typeof import("../src/api/store/browse-summary/route");
         custom: typeof import("../src/api/store/custom/route");
+        productRatings: typeof import("../src/api/store/product-ratings/route");
+        wishlist: typeof import("../src/api/store/wishlist/route") & {
+            product: {
+                $referenceId: typeof import("../src/api/store/wishlist/product/[reference_id]/route");
+            };
+        };
     };
     vendor: {
         campaigns: typeof import("@mercurjs/core/api/vendor/campaigns/route") & {

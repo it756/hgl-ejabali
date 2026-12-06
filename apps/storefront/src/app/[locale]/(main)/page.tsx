@@ -4,10 +4,13 @@ import { Hero } from '@/components/sections/Hero/Hero';
 import { HomeCategories } from '@/components/sections/HomeCategories/HomeCategories';
 import { HomeProductSection } from '@/components/sections/HomeProductSection/HomeProductSection';
 import { ShopByStyleSection } from '@/components/sections/ShopByStyle/ShopByStyleSection';
+import { SkeletonProductCard } from '@/components/organisms/ProductCard/SkeletonProductCard';
+import { productGridClasses } from '@/components/organisms/ProductGrid/grid-classes';
 
 import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/helpers/base-url"
 import Script from "next/script"
+import { Suspense } from "react"
 import { listRegions } from "@/lib/data/regions"
 import {
   buildHreflangAlternates,
@@ -40,7 +43,8 @@ export async function generateMetadata({
 
   const title = "Home"
   const description =
-    "Welcome to Mercur B2C Demo! Create a modern marketplace that you own and customize in every aspect with high-performance, fully customizable storefront."
+    process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
+    "Shop groceries, fashion, beauty and home essentials from trusted sellers on Ejabali."
   const ogImage = "/B2C_Storefront_Open_Graph.png"
 
   return {
@@ -64,13 +68,13 @@ export async function generateMetadata({
     openGraph: {
       title: `${title} | ${
         process.env.NEXT_PUBLIC_SITE_NAME ||
-        "Mercur B2C Demo - Marketplace Storefront"
+        "Ejabali Marketplace"
       }`,
       description,
       url: canonical,
       siteName:
         process.env.NEXT_PUBLIC_SITE_NAME ||
-        "Mercur B2C Demo - Marketplace Storefront",
+        "Ejabali Marketplace",
       type: "website",
       images: [
         {
@@ -79,7 +83,7 @@ export async function generateMetadata({
           height: 630,
           alt:
             process.env.NEXT_PUBLIC_SITE_NAME ||
-            "Mercur B2C Demo - Marketplace Storefront",
+            "Ejabali Marketplace",
         },
       ],
     },
@@ -92,28 +96,18 @@ export async function generateMetadata({
   }
 }
 
-export default async function Home({
-  params,
-}: {
-  params: Promise<{ locale: string }>
-}) {
-  const { locale } = await params
+type HomeParams = Promise<{ locale: string }>
 
+const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "Ejabali Marketplace"
+
+// The locale comes from the URL, so everything that needs it streams in behind
+// Suspense and the rest of the page is part of the instant shell.
+const StructuredData = async ({ params }: { params: HomeParams }) => {
+  const { locale } = await params
   const baseUrl = getBaseUrl()
 
-  const siteName =
-    process.env.NEXT_PUBLIC_SITE_NAME ||
-    "Mercur B2C Demo - Marketplace Storefront"
-
   return (
-    <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start text-primary">
-      <link
-        rel="preload"
-        as="image"
-        href="/images/hero/Image.jpg"
-        imageSrcSet="/images/hero/Image.jpg 700w"
-        imageSizes="(min-width: 1024px) 50vw, 100vw"
-      />
+    <>
       <Script
         id="ld-org"
         type="application/ld+json"
@@ -121,7 +115,7 @@ export default async function Home({
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Organization",
-            name: siteName,
+            name: SITE_NAME,
             url: `${baseUrl}/${locale}`,
             logo: `${baseUrl}/favicon.ico`,
           }),
@@ -134,33 +128,62 @@ export default async function Home({
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebSite",
-            name: siteName,
+            name: SITE_NAME,
             url: `${baseUrl}/${locale}`,
             inLanguage: toHreflang(locale),
           }),
         }}
       />
+    </>
+  )
+}
+
+const TrendingProducts = async ({ params }: { params: HomeParams }) => {
+  const { locale } = await params
+
+  return (
+    <HomeProductSection
+      heading="Trending now"
+      locale={locale}
+      link={{ href: "/categories", label: "View all products" }}
+    />
+  )
+}
+
+const TrendingProductsSkeleton = () => (
+  <div aria-busy="true" className="w-full" data-testid="home-product-section-skeleton">
+    <div className="mb-8 h-10 w-56 animate-pulse rounded-sm bg-secondary" />
+    <div className={productGridClasses()}>
+      {Array.from({ length: 4 }, (_, index) => (
+        <SkeletonProductCard key={index} />
+      ))}
+    </div>
+  </div>
+)
+
+export default function Home({ params }: { params: HomeParams }) {
+  return (
+    <main className="container flex flex-col gap-16 text-primary lg:gap-24">
+      <Suspense fallback={null}>
+        <StructuredData params={params} />
+      </Suspense>
 
       <Hero
         image="/images/hero/Image.jpg"
-        heading="Snag your style in a flash"
-        paragraph="Buy, sell, and discover pre-loved gems from the trendiest brands."
+        eyebrow="The Ejabali marketplace"
+        heading="Everything you need. One marketplace."
+        paragraph="Groceries, fashion, beauty and home essentials from trusted sellers, delivered across Zambia and beyond."
         buttons={[
-          { label: "Buy now", path: "/categories" },
-          {
-            label: "Sell now",
-            path:
-              process.env.NEXT_PUBLIC_VENDOR_URL ||
-              "https://vendor.mercurjs.com",
-          },
+          { label: "Shop now", path: "/categories" },
+          ...(process.env.NEXT_PUBLIC_VENDOR_URL
+            ? [{ label: "Sell on Ejabali", path: process.env.NEXT_PUBLIC_VENDOR_URL }]
+            : []),
         ]}
       />
-      <div className="px-4 lg:px-8 w-full">
-        <HomeProductSection heading="trending listings" locale={locale} home />
-      </div>
-      <div className="px-4 lg:px-8 w-full">
-        <HomeCategories heading="SHOP BY CATEGORY" />
-      </div>
+      <HomeCategories heading="Shop by category" />
+      <Suspense fallback={<TrendingProductsSkeleton />}>
+        <TrendingProducts params={params} />
+      </Suspense>
       <BannerSection />
       <ShopByStyleSection />
       <BlogSection />

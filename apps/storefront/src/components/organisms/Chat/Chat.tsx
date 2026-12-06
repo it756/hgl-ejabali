@@ -30,7 +30,7 @@ export const Chat = ({
   product?: HttpTypes.StoreProduct;
   subject?: string;
   order_id?: string;
-  variant?: 'tonal' | 'filled';
+  variant?: 'tonal' | 'filled' | 'outlined';
   buttonSize?: 'small' | 'large';
 }) => {
   const [modal, setModal] = useState(false);

@@ -94,10 +94,21 @@ export function CartProvider({ cartPromise, children }: CartProviderProps) {
   const [seed, setSeed] = useState(cartPromise);
   // undefined = no mutation yet: read the streamed seed, which a revalidated layout replaces.
   const [confirmedCart, setConfirmedCart] = useState<Cart | null | undefined>(undefined);
+  const [lastSeenConfirmedCart, setLastSeenConfirmedCart] = useState(confirmedCart);
+
+  const hasNewMutationResult = lastSeenConfirmedCart !== confirmedCart;
+  if (hasNewMutationResult) {
+    setLastSeenConfirmedCart(confirmedCart);
+  }
 
   if (seed !== cartPromise) {
     setSeed(cartPromise);
-    setConfirmedCart(undefined);
+    // Creating a cart sets a cookie, so that action's response re-renders the layout with a new
+    // seed. If the shopper adds again straight away, React commits that seed together with the
+    // second add's result; the seed is the older snapshot, so the result must win.
+    if (!hasNewMutationResult) {
+      setConfirmedCart(undefined);
+    }
   }
 
   const [optimisticCart, applyOptimistic] = useOptimistic<

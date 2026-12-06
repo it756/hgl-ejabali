@@ -16,9 +16,59 @@ const dashboardAppDir = (name: string) => {
   return fs.existsSync(bundled) ? bundled : path.join(__dirname, `../../apps/${name}`)
 }
 
+// Redis is opt-in: it is used only when REDIS_ENABLED=true and REDIS_URL is set.
+// Without it everything runs in this process's memory, which is fine for one
+// instance but not for a server plus worker or several servers.
+const redisUrl = process.env.REDIS_ENABLED === 'true' ? process.env.REDIS_URL : undefined
+
+if (process.env.REDIS_URL && !redisUrl) {
+  console.warn(
+    '[medusa-config] REDIS_URL is set but REDIS_ENABLED is not "true": cache, events, workflows and locks stay in memory.'
+  )
+}
+
+const redisModules = redisUrl
+  ? [
+      { resolve: '@medusajs/medusa/cache-redis', options: { redisUrl } },
+      { resolve: '@medusajs/medusa/event-bus-redis', options: { redisUrl } },
+      { resolve: '@medusajs/medusa/workflow-engine-redis', options: { redis: { redisUrl } } },
+      {
+        resolve: '@medusajs/medusa/locking',
+        options: {
+          providers: [
+            {
+              resolve: '@medusajs/medusa/locking-redis',
+              id: 'locking-redis',
+              is_default: true,
+              options: { redisUrl },
+            },
+          ],
+        },
+      },
+    ]
+  : []
+
+const workerMode = process.env.MEDUSA_WORKER_MODE as 'shared' | 'worker' | 'server' | undefined
+
+const envNumber = (name: string, fallback: number) => {
+  const value = Number(process.env[name])
+  return Number.isFinite(value) && process.env[name] ? value : fallback
+}
+
+// Every API process opens its own pool, so the database must allow
+// DATABASE_POOL_MAX connections per process (server, worker, each cluster fork).
+const databasePool = {
+  min: envNumber('DATABASE_POOL_MIN', 2),
+  max: envNumber('DATABASE_POOL_MAX', 7),
+  idleTimeoutMillis: envNumber('DATABASE_POOL_IDLE_TIMEOUT_MS', 30000),
+}
+
 module.exports = withMercur({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    databaseDriverOptions: { pool: databasePool },
+    ...(redisUrl ? { redisUrl } : {}),
+    ...(workerMode ? { workerMode } : {}),
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
@@ -46,6 +96,10 @@ module.exports = withMercur({
         path: '/seller',
       }
     },
+    {
+      resolve: './src/modules/wishlist',
+    },
+    ...redisModules,
     {
       resolve: '@medusajs/medusa/file',
       options: {

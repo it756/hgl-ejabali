@@ -20,7 +20,7 @@ export const registerFormSchema = z.object({
     .min(8, 'Password must be at least 8 characters long')
     .regex(/^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/, {
       message:
-        'Password must contain at least one uppercase letter, one number and one special character'
+        'Password must contain at least one  letter, one number and one special character'
     })
     .max(64, 'Password must contain up to 64 characters'),
   phone: z

@@ -1,63 +1,79 @@
-import Image from "next/image"
+import Image from 'next/image';
 
-import tailwindConfig from "../../../../tailwind.config"
-import { ArrowRightIcon } from "@/icons"
-import Link from "next/link"
+import { buttonClasses } from '@/components/atoms/Button/Button';
+import LocalizedClientLink from '@/components/molecules/LocalizedLink/LocalizedLink';
+import { ArrowRightIcon } from '@/icons';
+import { cn } from '@/lib/utils';
 
 type HeroProps = {
-  image: string
-  heading: string
-  paragraph: string
-  buttons: { label: string; path: string }[]
-}
+  image: string;
+  heading: string;
+  paragraph: string;
+  buttons: { label: string; path: string }[];
+  eyebrow?: string;
+};
 
-export const Hero = ({ image, heading, paragraph, buttons }: HeroProps) => {
+export const Hero = ({ image, heading, paragraph, buttons, eyebrow }: HeroProps) => {
   return (
-    <section className="w-full flex container mt-5 flex-col lg:flex-row text-primary">
-      <Image
-        src={decodeURIComponent(image)}
-        width={700}
-        height={600}
-        alt={`Hero banner - ${heading}`}
-        className="w-full order-2 lg:order-1"
-        priority
-        fetchPriority="high"
-        quality={50}
-        sizes="(min-width: 1024px) 50vw, 100vw"
-      />
-      <div className="w-full lg:order-2">
-        <div className="border rounded-sm w-full px-6 flex items-end h-[calc(100%-144px)]">
-          <div>
-            <h2 className="font-bold mb-6 uppercase display-md max-w-[652px] text-4xl md:text-5xl leading-tight">
-              {heading}
-            </h2>
-            <p className="text-lg mb-8">{paragraph}</p>
-          </div>
-        </div>
-        {buttons.length && (
-          <div className="h-[72px] lg:h-[144px] flex font-bold uppercase">
-            {buttons.map(({ label, path }) => (
-              <Link
-                key={path}
-                href={path}
-                className="group flex border rounded-sm h-full w-1/2 bg-content hover:bg-action hover:text-tertiary transition-all duration-300 p-6 justify-between items-end"
-                aria-label={label}
-                title={label}
-              >
-                <span>
-                  <span className="group-hover:inline-flex hidden">#</span>
+    <section
+      className="grid w-full overflow-hidden rounded-xl bg-secondary lg:grid-cols-2"
+      data-testid="hero"
+    >
+      <div className="flex flex-col justify-center gap-6 px-6 py-12 md:px-12 lg:py-24">
+        {eyebrow && <p className="label-caps text-accent">{eyebrow}</p>}
+        <h1 className="display-sm text-primary">{heading}</h1>
+        <p className="text-lg max-w-md text-secondary">{paragraph}</p>
+        {buttons.length > 0 && (
+          <div className="flex flex-wrap gap-3 pt-2">
+            {buttons.map(({ label, path }, index) => {
+              const isPrimary = index === 0;
+              const className = cn(
+                buttonClasses(isPrimary ? 'filled' : 'outlined', 'large'),
+                'inline-flex h-12 items-center gap-2 py-0'
+              );
+              const content = (
+                <>
                   {label}
-                </span>
+                  <ArrowRightIcon
+                    size={18}
+                    color={isPrimary ? 'rgba(var(--content-action-on-primary))' : undefined}
+                  />
+                </>
+              );
 
-                <ArrowRightIcon
-                  color={tailwindConfig.theme.extend.backgroundColor.primary}
-                  aria-hidden
-                />
-              </Link>
-            ))}
+              // Site paths keep the shopper's country in the URL; anything else is an outside link.
+              return path.startsWith('/') ? (
+                <LocalizedClientLink
+                  key={path}
+                  href={path}
+                  className={className}
+                >
+                  {content}
+                </LocalizedClientLink>
+              ) : (
+                <a
+                  key={path}
+                  href={path}
+                  className={className}
+                >
+                  {content}
+                </a>
+              );
+            })}
           </div>
         )}
       </div>
+      <div className="relative min-h-[280px] lg:min-h-[560px]">
+        <Image
+          src={decodeURIComponent(image)}
+          alt=""
+          fill
+          priority
+          fetchPriority="high"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="object-cover"
+        />
+      </div>
     </section>
-  )
-}
+  );
+};

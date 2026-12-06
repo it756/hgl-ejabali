@@ -1,12 +1,5 @@
-import { Footer } from '@/components/organisms/Footer/Footer';
-import { Header } from '@/components/organisms/Header/Header';
+import { MarketplaceLayout } from '@/components/organisms/MarketplaceLayout/MarketplaceLayout';
 
-export default function ResetPasswordLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <Header />
-      {children}
-      <Footer />
-    </>
-  );
+export default function ResetPasswordLayout({ children, params }: LayoutProps<'/[locale]'>) {
+  return <MarketplaceLayout params={params}>{children}</MarketplaceLayout>;
 }

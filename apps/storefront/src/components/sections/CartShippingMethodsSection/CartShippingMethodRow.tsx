@@ -21,10 +21,10 @@ export const CartShippingMethodRow = ({
   return (
     <div className="mb-4 border rounded-md p-4 flex items-center justify-between">
       <div>
-        <Text className="txt-medium-plus text-ui-fg-base mb-1">
+        <Text className="txt-medium-plus text-primary mb-1">
           {sellerName ?? "Method"}
         </Text>
-        <Text className="txt-medium text-ui-fg-subtle">
+        <Text className="txt-medium text-secondary">
           {method?.name}{" "}
           {convertToLocale({
             amount: method?.amount!,

@@ -13,7 +13,7 @@ export const TabsTrigger = ({
     <p
       className={cn(
         'capitalize cursor-pointer px-2 pb-2',
-        isActive && 'border-b border-primary font-bold'
+        isActive && 'border-b-2 border-action text-primary'
       )}
       data-testid={dataTestId ?? 'tabs-trigger'}
     >

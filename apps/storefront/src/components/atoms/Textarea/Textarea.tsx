@@ -37,7 +37,7 @@ export function Textarea({
       )}
       <textarea
         className={cn(
-          'w-full px-[16px] py-[12px] border rounded-sm bg-component-secondary focus:border-primary focus:outline-none focus:ring-0',
+          'text-md w-full rounded-sm border bg-component px-[16px] py-[12px] text-primary placeholder:text-secondary focus:border-action focus:outline-none focus:ring-0',
           error && 'border-negative focus:border-negative',
           props.disabled &&
             'bg-disabled cursor-not-allowed',

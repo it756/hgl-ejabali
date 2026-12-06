@@ -16,14 +16,16 @@ export function Breadcrumbs({ items, className, "data-testid": dataTestId }: Bre
 
   return (
     <nav className={cn("flex", className)} aria-label="Breadcrumb" data-testid="breadcrumbs">
-      <ol className="inline-flex items-center gap-2">
+      <ol className="inline-flex flex-wrap items-center gap-2">
         {items.map(({ path, label }, index) => {
-          const isActive = pathname === path
+          // The last step is the page being viewed.
+          const isActive = index === items.length - 1 || pathname === path
           return (
             <li key={path} className="inline-flex items-center" data-testid={`breadcrumb-item-${index}`}>
               {index > 0 && <ForwardIcon size={16} />}
               <LocalizedClientLink
                 href={path}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "inline-flex items-center label-md text-primary",
                   index > 0 && "ml-2",

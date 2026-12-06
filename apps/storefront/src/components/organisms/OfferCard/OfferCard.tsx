@@ -133,10 +133,10 @@ export const OfferCard = ({
           onClick={handleAddToCart}
           disabled={isAddToCartDisabled}
           loading={isAddingItem}
-          className="w-full uppercase py-3 flex justify-center"
+          className="w-full py-3 flex justify-center"
           data-testid="offer-card-add-to-cart-button"
         >
-          {!hasPrice ? "NOT AVAILABLE" : stock ? "ADD TO CART" : "OUT OF STOCK"}
+          {!hasPrice ? "Not available" : stock ? "Add to cart" : "Out of stock"}
         </Button>
       </div>
     </div>

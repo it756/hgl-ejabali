@@ -1,46 +1,35 @@
-import Image from "next/image"
-import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
-import { BlogPost } from "@/types/blog"
-import { ArrowRightIcon } from "@/icons"
-import tailwindConfig from "../../../../tailwind.config"
-import { cn } from "@/lib/utils"
+import Image from 'next/image';
 
-interface BlogCardProps {
-  post: BlogPost
-  index: number
-}
+import LocalizedClientLink from '@/components/molecules/LocalizedLink/LocalizedLink';
+import { ArrowRightIcon } from '@/icons';
+import { BlogPost } from '@/types/blog';
 
-export function BlogCard({ post, index }: BlogCardProps) {
+export function BlogCard({ post }: { post: BlogPost }) {
   return (
     <LocalizedClientLink
       href={post.href}
-      className={cn(
-        "group block border border-secondary p-1 rounded-sm relative",
-        index > 0 && "hidden lg:block"
-      )}
+      className="group flex h-full flex-col"
+      data-testid="blog-card"
     >
-      <div className="relative overflow-hidden rounded-xs h-full">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-secondary">
         <Image
           loading="lazy"
           sizes="(min-width: 1024px) 33vw, 100vw"
           src={decodeURIComponent(post.image)}
-          alt={post.title}
-          width={467}
-          height={472}
-          className="object-cover max-h-[472px] h-full w-full"
+          alt=""
+          fill
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       </div>
-      <div className="p-4 bg-tertiary text-tertiary absolute bottom-0 left-1 lg:opacity-0 group-hover:opacity-100 transition-all duration-300 rounded-b-xs w-[calc(100%-8px)]">
-        <h3 className="heading-sm">{post.title}</h3>
-        <p className="text-md line-clamp-2">{post.excerpt}</p>
-        <div className="flex items-center gap-4 uppercase label-md mt-[26px]">
-          Read more{" "}
-          <ArrowRightIcon
-            size={20}
-            color={tailwindConfig.theme.extend.colors.tertiary}
-          />
-        </div>
+      <div className="flex flex-1 flex-col gap-2 pt-4">
+        <span className="label-caps text-secondary">{post.category}</span>
+        <h3 className="heading-sm text-primary">{post.title}</h3>
+        <p className="text-md line-clamp-2 text-secondary">{post.excerpt}</p>
+        <span className="label-md mt-auto inline-flex items-center gap-2 pt-2 text-primary underline-offset-4 group-hover:underline">
+          Read more
+          <ArrowRightIcon size={16} />
+        </span>
       </div>
     </LocalizedClientLink>
-  )
+  );
 }

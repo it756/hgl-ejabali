@@ -12,7 +12,7 @@ export const OrderParcels = async ({ orders }: { orders: any[] }) => {
     <>
       {orders.map((order) => (
         <div key={order.id} className="w-full mb-8">
-          <div className="border rounded-sm p-4 bg-component-secondary font-semibold text-secondary uppercase">
+          <div className="border rounded-sm p-4 bg-component-secondary font-semibold text-secondary">
             Order #{order.display_id}
           </div>
           <div className="border rounded-sm">
@@ -28,7 +28,7 @@ export const OrderParcels = async ({ orders }: { orders: any[] }) => {
                 user={user}
                 seller={order.seller}
                 order_id={order.id}
-                buttonClassNames="label-md text-action-on-secondary uppercase flex items-center gap-2"
+                buttonClassNames="label-md text-action-on-secondary flex items-center gap-2"
               />
             </div>
             <div className="p-4 border-b">

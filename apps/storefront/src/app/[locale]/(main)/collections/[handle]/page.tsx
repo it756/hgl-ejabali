@@ -105,7 +105,7 @@ async function Collection({
         <Breadcrumbs items={breadcrumbsItems} />
       </div>
 
-      <h1 className="heading-xl uppercase">{collection.title}</h1>
+      <h1 className="heading-xl text-primary">{collection.title}</h1>
 
       <SearchProductsListing
         collection_id={collection.id}

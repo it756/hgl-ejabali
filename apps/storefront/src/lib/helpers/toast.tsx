@@ -5,7 +5,7 @@ import { DoneIcon, ErrorIcon, CloseIcon } from '@/icons';
 export const toast = {
   info: ({ description, title }: { description?: string; title: string }) => {
     sonnerToast.info(title, {
-      className: 'bg-blue-100 text-blue-900',
+      className: 'bg-secondary text-primary',
       description
     });
   },
@@ -13,9 +13,9 @@ export const toast = {
     sonnerToast.success(title, {
       description,
       duration: 10000,
-      icon: <DoneIcon color="rgb(20, 83, 45)" />,
+      icon: <DoneIcon color="rgba(var(--content-positive-primary))" />,
       cancel: {
-        label: <CloseIcon size={22} color='rgba(9, 9, 9, 1)' className='cursor-pointer ml-auto' />,
+        label: <CloseIcon size={22} className='cursor-pointer ml-auto' />,
         onClick: () => {}
       },
       cancelButtonStyle: {
@@ -32,9 +32,9 @@ export const toast = {
   error: ({ description, title }: { description?: string; title: string }) => {
     sonnerToast.error(title, {
       description,
-      icon: <ErrorIcon color="rgb(155, 34, 25)" />,
+      icon: <ErrorIcon color="rgba(var(--content-negative-primary))" />,
       cancel: {
-        label: <CloseIcon size={22} color='rgba(9, 9, 9, 1)' className='cursor-pointer ml-auto' />,
+        label: <CloseIcon size={22} className='cursor-pointer ml-auto' />,
         onClick: () => {}
       },
       cancelButtonStyle: {
