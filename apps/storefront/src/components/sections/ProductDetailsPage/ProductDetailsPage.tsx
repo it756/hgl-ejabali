@@ -57,6 +57,7 @@ export const ProductDetailsPage = async ({
         ? listProducts({
             countryCode: locale,
             category_id: categoryIds,
+            forCards: true,
             // One extra so the grid is still full after this product is left out.
             queryParams: { limit: SIMILAR_LIMIT + 1, order: "-created_at" },
           }).then(({ response }) => response.products)

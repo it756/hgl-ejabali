@@ -19,11 +19,12 @@ const CUSTOMER_PASSWORD = "Loadtest-Only-2026!"
 // rate limits count per simulated shopper instead of per load generator.
 const SHOPPER_SECRET = __ENV.SHOPPER_IP_SECRET || ""
 
-const PAGE_SIZE = 24
-const OFFERS_PAGE_SIZE = 200
-const OFFERS_MAX_PAGES = 10
-const LIST_FIELDS =
+// The first two runs used 24, so later runs keep it to stay comparable.
+const PAGE_SIZE = Number(__ENV.PAGE_SIZE || 24)
+// Product pages need variants, options and prices; grids only what a card shows.
+const DETAIL_FIELDS =
   "*variants.calculated_price,+variants.inventory_quantity,*variants.options,*attribute_values,*attribute_values.attribute,*categories"
+const CARD_FIELDS = "id,title,handle,thumbnail,created_at,*images"
 const OFFER_FIELDS =
   "+seller.logo,+seller.banner,+seller.is_premium,+calculated_price,+inventory_quantity,+product.id,+product.title,+product.handle,+product.thumbnail"
 const CART_FIELDS =
@@ -39,7 +40,7 @@ const READ_ENDPOINTS = [
   "products_page",
   "products_search",
   "product_detail",
-  "offers_grid",
+  "winners",
   "offers_product",
   "ratings",
   "cart_get",
@@ -62,6 +63,7 @@ http.setResponseCallback(http.expectedStatuses({ min: 200, max: 399 }, 429))
 const perEndpoint = {}
 for (const name of [...READ_ENDPOINTS, ...WRITE_ENDPOINTS]) {
   perEndpoint[`http_req_duration{name:${name}}`] = ["p(95)>=0"]
+  perEndpoint[`http_req_failed{name:${name}}`] = ["rate>=0"]
 }
 
 export const options = {
@@ -181,21 +183,28 @@ export function setup() {
     products.push(...batch.map((product) => ({ id: product.id, handle: product.handle })))
   }
 
+  // Shoppers add offers that are in stock; an out-of-stock add is refused by design.
   const offers = []
   for (let page = 0; page < 3; page++) {
     const batch = http
-      .get(`${BASE_URL}/store/offers?limit=200&offset=${page * 997}&fields=id`, headers)
+      .get(
+        `${BASE_URL}/store/offers?limit=200&offset=${page * 997}&fields=id,%2Binventory_quantity`,
+        headers
+      )
       .json("offers")
-    offers.push(...(batch || []).map((offer) => offer.id))
+    offers.push(
+      ...(batch || []).filter((offer) => offer.inventory_quantity > 0).map((offer) => offer.id)
+    )
   }
 
   const customers = []
   for (let n = 1; n <= CUSTOMER_COUNT; n++) {
     const email = `loadtest-${n}@example.com`
+    // A second run finds the test customers already registered; that refusal is expected.
     const registered = http.post(
       `${BASE_URL}/auth/customer/emailpass/register`,
       JSON.stringify({ email, password: CUSTOMER_PASSWORD }),
-      headers
+      { ...headers, responseCallback: http.expectedStatuses({ min: 200, max: 499 }) }
     )
     if (registered.status === 200) {
       http.post(
@@ -225,28 +234,17 @@ const cardData = (data, response) => {
   if (!ids.length) {
     return
   }
-  // The storefront builds a grid from one ratings request plus paged offers.
+  // The storefront builds a grid from one ratings request and one winners request.
   request("GET", "ratings", `/store/product-ratings?${encodeQuery({ product_id: ids })}`)
-  let loaded = 0
-  for (let page = 0; page < OFFERS_MAX_PAGES; page++) {
-    const offers = request(
-      "GET",
-      "offers_grid",
-      `/store/offers?${encodeQuery({
-        product_id: ids,
-        region_id: data.regionId,
-        country_code: COUNTRY,
-        limit: OFFERS_PAGE_SIZE,
-        offset: page * OFFERS_PAGE_SIZE,
-        fields: OFFER_FIELDS,
-      })}`
-    )
-    const batch = json(offers, "offers") || []
-    loaded += batch.length
-    if (!batch.length || loaded >= (json(offers, "count") || 0)) {
-      break
-    }
-  }
+  request(
+    "GET",
+    "winners",
+    `/store/product-winners?${encodeQuery({
+      product_id: ids,
+      region_id: data.regionId,
+      country_code: COUNTRY,
+    })}`
+  )
 }
 
 const listing = (data, name, extra) => {
@@ -254,8 +252,7 @@ const listing = (data, name, extra) => {
     "GET",
     name,
     `/store/products?${encodeQuery({
-      fields: LIST_FIELDS,
-      region_id: data.regionId,
+      fields: CARD_FIELDS,
       limit: PAGE_SIZE,
       offset: 0,
       order: "-created_at",
@@ -287,7 +284,7 @@ const actions = {
       "GET",
       "product_detail",
       `/store/products?${encodeQuery({
-        fields: LIST_FIELDS,
+        fields: DETAIL_FIELDS,
         region_id: data.regionId,
         handle: [product.handle],
         limit: 1,

@@ -7,9 +7,8 @@ import { getBaseUrl } from "@/lib/helpers/base-url"
 import { Breadcrumbs } from '@/components/atoms/Breadcrumbs/Breadcrumbs';
 import { PageTheme } from '@/components/atoms/PageTheme/PageTheme';
 import { ListingNarrowing } from '@/components/organisms/ListingNarrowing/ListingNarrowing';
-import { getBrowseSummary } from '@/lib/data/browse-summary';
+import { getCategoryListingNarrowing } from '@/lib/data/listing-narrowing';
 import { buildCategoryTree, getAncestors } from '@/lib/helpers/category-tree';
-import { buildCategoryNarrowing } from '@/lib/helpers/listing-narrowing';
 import { getThemeForCategoryHandles } from '@/lib/theme/category-themes';
 import { SearchProductsListing } from '@/components/sections/ProductListing/SearchProductsListing';
 import { notFound } from "next/navigation"
@@ -107,9 +106,8 @@ async function Category({
   // product in its sub-categories, not just products attached to the parent.
   const categoryIds = collectCategorySubtreeIds(category)
 
-  const [{ allCategories }, summary, listingParams] = await Promise.all([
+  const [{ allCategories }, listingParams] = await Promise.all([
     listCategories(),
-    getBrowseSummary(),
     searchParams,
   ])
   const tree = buildCategoryTree(allCategories)
@@ -120,10 +118,10 @@ async function Category({
   const pageTheme = getThemeForCategoryHandles([departmentHandle, categoryHandle])
 
   const description = tree.byId.get(category.id)?.description?.trim()
-  const narrowing = buildCategoryNarrowing({
+  const narrowing = await getCategoryListingNarrowing({
     tree,
-    summary,
     category: tree.byId.get(category.id) ?? category,
+    categoryIds,
     params: listingParams,
   })
 
@@ -193,6 +191,8 @@ async function Category({
       <ListingNarrowing {...narrowing} />
 
       <SearchProductsListing
+        path={`/categories/${categoryHandle}`}
+        category={category}
         category_id={categoryIds}
         locale={locale}
         searchParams={searchParams}

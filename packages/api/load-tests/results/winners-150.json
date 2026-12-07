@@ -1,0 +1,213 @@
+{
+  "label": "winners-150",
+  "ranAt": "2026-12-06T16:45:26.471Z",
+  "settings": {
+    "vus": 150,
+    "ramp": "2m",
+    "hold": "5m"
+  },
+  "requests": 2813,
+  "requestsPerSecond": 6,
+  "failedRate": 0.0889,
+  "rateLimited": 0,
+  "reads": {
+    "median": 7451,
+    "p95": 59984,
+    "p99": 59993,
+    "max": 59996,
+    "count": 2491
+  },
+  "writes": {
+    "median": 14351,
+    "p95": 59993,
+    "p99": 59994,
+    "max": 59994,
+    "count": 280
+  },
+  "endpoints": {
+    "products_page": {
+      "median": 1052,
+      "p95": 7285,
+      "p99": 7720,
+      "max": 8060,
+      "count": 103,
+      "failedRate": 0
+    },
+    "cart_get": {
+      "median": 24579,
+      "p95": 47722,
+      "p99": 49481,
+      "max": 50036,
+      "count": 29,
+      "failedRate": 0
+    },
+    "wishlist_remove": {
+      "median": 10112,
+      "p95": 11361,
+      "p99": 12178,
+      "max": 12597,
+      "count": 37,
+      "failedRate": 0
+    },
+    "products_filtered": {
+      "median": 8443,
+      "p95": 14853,
+      "p99": 15567,
+      "max": 15699,
+      "count": 125,
+      "failedRate": 0
+    },
+    "cart_update_item": {
+      "median": 59993,
+      "p95": 59993,
+      "p99": 59993,
+      "max": 59993,
+      "count": 1,
+      "failedRate": 1
+    },
+    "offers_product": {
+      "median": 46880,
+      "p95": 49406,
+      "p99": 51321,
+      "max": 51950,
+      "count": 188,
+      "failedRate": 0
+    },
+    "products_category": {
+      "median": 866,
+      "p95": 4822,
+      "p99": 7225,
+      "max": 7482,
+      "count": 146,
+      "failedRate": 0
+    },
+    "products_default": {
+      "median": 816,
+      "p95": 1894,
+      "p99": 7326,
+      "max": 7461,
+      "count": 163,
+      "failedRate": 0
+    },
+    "wishlist_add": {
+      "median": 13107,
+      "p95": 16703,
+      "p99": 22855,
+      "max": 25290,
+      "count": 37,
+      "failedRate": 0
+    },
+    "winners": {
+      "median": 32889,
+      "p95": 36431,
+      "p99": 37721,
+      "max": 38119,
+      "count": 623,
+      "failedRate": 0
+    },
+    "cart_create": {
+      "median": 59991,
+      "p95": 59993,
+      "p99": 59994,
+      "max": 59994,
+      "count": 116,
+      "failedRate": 0.8448
+    },
+    "product_detail": {
+      "median": 59991,
+      "p95": 59994,
+      "p99": 59994,
+      "max": 59996,
+      "count": 211,
+      "failedRate": 0.6161
+    },
+    "login": {
+      "median": 9993,
+      "p95": 11788,
+      "p99": 11962,
+      "max": 12135,
+      "count": 61,
+      "failedRate": 0
+    },
+    "products_search": {
+      "median": 889,
+      "p95": 5803,
+      "p99": 7514,
+      "max": 8258,
+      "count": 90,
+      "failedRate": 0
+    },
+    "cart_add_item": {
+      "median": 59992,
+      "p95": 59994,
+      "p99": 59994,
+      "max": 59994,
+      "count": 28,
+      "failedRate": 0.75
+    },
+    "ratings": {
+      "median": 6612,
+      "p95": 8062,
+      "p99": 8382,
+      "max": 8973,
+      "count": 813,
+      "failedRate": 0
+    }
+  },
+  "connections": {
+    "maxTotal": 7,
+    "maxActive": 4,
+    "samples": 93
+  },
+  "slowestStatements": [
+    {
+      "totalMs": 5734,
+      "calls": 211,
+      "meanMs": 27.2,
+      "query": "select \"t_0\".\"id\" as \"offer.id\" from \"cat_offer\" as \"t_0\" INNER JOIN (select distinct \"t_0\".\"id\" from \"cat_offer\" as \"t_0\" left join \"cat_pivot_offerlinkofferse"
+    },
+    {
+      "totalMs": 5054,
+      "calls": 214,
+      "meanMs": 23.6,
+      "query": "SELECT count_estimate($1) AS estimate_count"
+    },
+    {
+      "totalMs": 4436,
+      "calls": 211,
+      "meanMs": 21,
+      "query": "EXPLAIN (FORMAT JSON) select $1 from \"cat_offer\" as \"t_0\" left join \"cat_pivot_offerlinkofferseller\" as \"t_2_1_1_ref\" on \"t_2_1_1_ref\".\"parent_id\" = \"t_0\".\"id\" "
+    },
+    {
+      "totalMs": 3719,
+      "calls": 196,
+      "meanMs": 19,
+      "query": "select \"p0\".\"id\", \"p0\".\"amount\", \"p0\".\"currency_code\", \"p0\".\"min_quantity\", \"p0\".\"price_set_id\" from \"price\" as \"p0\" where \"p0\".\"deleted_at\" is null and \"p0\".\"i"
+    },
+    {
+      "totalMs": 3657,
+      "calls": 44,
+      "meanMs": 83.1,
+      "query": "select \"p0\".\"id\", \"p0\".\"title\", \"p0\".\"handle\", \"p0\".\"thumbnail\", \"p0\".\"created_at\" from \"product\" as \"p0\" left join \"image\" as \"p9\" on \"p0\".\"id\" = \"p9\".\"product"
+    },
+    {
+      "totalMs": 2684,
+      "calls": 44,
+      "meanMs": 61,
+      "query": "select count(distinct(\"p0\".\"id\")) as \"count\" from \"product\" as \"p0\" left join \"product_category_product\" as \"p2\" on \"p0\".\"id\" = \"p2\".\"product_id\" left join \"pro"
+    },
+    {
+      "totalMs": 2019,
+      "calls": 2,
+      "meanMs": 1009.5,
+      "query": "select \"t_0\".\"id\" as \"offer.id\" from \"cat_offer\" as \"t_0\" INNER JOIN (select distinct \"t_0\".\"id\" from \"cat_offer\" as \"t_0\" left join \"cat_pivot_offerlinkofferse"
+    },
+    {
+      "totalMs": 1553,
+      "calls": 82,
+      "meanMs": 18.9,
+      "query": "select \"p0\".\"id\", \"p0\".\"amount\", \"p0\".\"currency_code\", \"p0\".\"min_quantity\", \"p0\".\"price_set_id\" from \"price\" as \"p0\" where \"p0\".\"deleted_at\" is null and \"p0\".\"i"
+    }
+  ],
+  "thresholdsPassed": false
+}

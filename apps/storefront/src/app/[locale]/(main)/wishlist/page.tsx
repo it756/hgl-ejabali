@@ -46,7 +46,7 @@ export default function WishlistPage({ params }: { params: WishlistParams }) {
 
 async function WishlistContent({ params }: { params: WishlistParams }) {
   const { locale } = await params;
-  const products = await listWishlistProducts(locale);
+  const products = await listWishlistProducts();
 
   // The wishlist is saved on the shopper's account.
   if (products === null) {

@@ -1,44 +1,47 @@
-import { SellerInfo } from '@/components/molecules/SellerInfo/SellerInfo';
+import { SellerAvatar } from '@/components/cells/SellerAvatar/SellerAvatar';
 import { SellerDTO } from "@mercurjs/types"
 import { Chat } from "../Chat/Chat"
 import { HttpTypes } from "@medusajs/types"
-import { Button } from "@medusajs/ui"
 
 export const SellerHeading = ({
   seller,
   user,
-  header,
 }: {
-  header: boolean
   seller: SellerDTO
   user: HttpTypes.StoreCustomer | null
 }) => {
+  const isPremium = Boolean((seller as SellerDTO & { is_premium?: boolean }).is_premium)
+
   return (
-    <div className="border-b">
-      <div className="flex flex-col md:flex-row justify-between">
-        <div>
-          <SellerInfo header={header} seller={seller} />
+    <div>
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-4">
+          <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
+            <SellerAvatar photo={seller.logo ?? ""} size={72} alt="" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <h1 className="heading-lg text-primary" data-testid="seller-name">{seller.name}</h1>
+            {isPremium && <span className="label-caps text-secondary">Premium seller</span>}
+          </div>
         </div>
         {user && (
-          <div className="flex gap-2 md:mt-0 p-5 md:ml-auto">
-            <Chat
-              user={user}
-              seller={seller}
-              buttonClassNames=" h-10"
-              variant="filled"
-              buttonSize="small"
-            />
-          </div>
+          <Chat
+            user={user}
+            seller={seller}
+            buttonClassNames="h-10"
+            variant="filled"
+            buttonSize="small"
+          />
         )}
       </div>
-      <div className="px-5 pb-5">
+      {seller.description && (
         <p
           dangerouslySetInnerHTML={{
-            __html: seller.description ?? "",
+            __html: seller.description,
           }}
-          className="label-md"
+          className="text-md mt-4 max-w-2xl text-secondary"
         />
-      </div>
+      )}
     </div>
   )
 }

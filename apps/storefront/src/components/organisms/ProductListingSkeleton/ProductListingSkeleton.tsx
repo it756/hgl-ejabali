@@ -1,6 +1,7 @@
 import { SkeletonProductCard } from '@/components/organisms/ProductCard/SkeletonProductCard';
 import { productGridClasses } from '@/components/organisms/ProductGrid/grid-classes';
 
+/** Holds the place of a listing page: heading, toolbar and a full-width grid. */
 export const ProductListingSkeleton = () => {
   return (
     <div
@@ -8,18 +9,14 @@ export const ProductListingSkeleton = () => {
       data-testid="product-listing-skeleton"
     >
       <div className="h-10 w-56 animate-pulse rounded-sm bg-secondary" />
-      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-4">
-        <div className="hidden flex-col gap-4 md:flex">
-          <div className="h-48 animate-pulse rounded-md bg-secondary" />
-          <div className="h-48 animate-pulse rounded-md bg-secondary" />
-        </div>
-        <div className="md:col-span-3">
-          <div className={productGridClasses('narrow')}>
-            {Array.from({ length: 6 }, (_, index) => (
-              <SkeletonProductCard key={index} />
-            ))}
-          </div>
-        </div>
+      <div className="mt-6 flex items-center justify-between border-y py-3">
+        <div className="h-10 w-28 animate-pulse rounded-full bg-secondary" />
+        <div className="h-10 w-40 animate-pulse rounded-full bg-secondary" />
+      </div>
+      <div className={productGridClasses('wide') + ' mt-8'}>
+        {Array.from({ length: 8 }, (_, index) => (
+          <SkeletonProductCard key={index} />
+        ))}
       </div>
     </div>
   );

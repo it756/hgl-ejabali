@@ -16,7 +16,14 @@ export type NarrowingTile = {
 export type NarrowingChipRow = {
   key: string;
   label: string;
-  chips: { key: string; href: string; label: string; selected?: boolean }[];
+  chips: {
+    key: string;
+    href: string;
+    label: string;
+    /** Left out when the number is unknown. */
+    count?: number;
+    selected?: boolean;
+  }[];
 };
 
 // More tiles than this fold behind "Show all".
@@ -127,11 +134,14 @@ export function ListingNarrowing({
                   href={chip.href}
                   aria-current={chip.selected ? 'true' : undefined}
                   className={cn(
-                    'label-md inline-flex min-h-10 items-center rounded-full border px-4 text-primary transition-colors hover:bg-component-hover',
+                    'label-md inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-primary transition-colors hover:bg-component-hover',
                     chip.selected ? 'border-action bg-component' : 'bg-primary'
                   )}
                 >
                   {chip.label}
+                  {chip.count !== undefined && (
+                    <span className="text-sm font-normal text-secondary">{chip.count}</span>
+                  )}
                 </LocalizedClientLink>
               </li>
             ))}

@@ -1,17 +1,9 @@
 import { HttpTypes } from '@medusajs/types';
 
-import {
-  getBuyboxWinner,
-  getOfferAmount,
-  getOfferStock,
-  isPurchasable,
-  rankOffers,
-  type StoreOffer
-} from '@/lib/helpers/buybox';
 import { convertToLocale } from '@/lib/helpers/money';
 import type { ProductCardModel, ProductCardPurchase } from '@/types/product-card';
 
-import { listOffersForProducts } from './offers';
+import { listProductWinners, type ProductWinner } from './product-winners';
 import { listProductRatings, type ProductRating } from './ratings';
 
 const getImages = (product: HttpTypes.StoreProduct) => {
@@ -27,22 +19,20 @@ const getImages = (product: HttpTypes.StoreProduct) => {
   return { primaryImage, secondaryImage };
 };
 
-const getPurchase = (
-  product: HttpTypes.StoreProduct,
-  winner: StoreOffer | undefined
-): ProductCardPurchase => {
-  const amount = winner ? getOfferAmount(winner) : null;
+const getPurchase = (entry: ProductWinner | undefined): ProductCardPurchase => {
+  const winner = entry?.winner;
+  const amount = winner?.calculated_price?.calculated_amount ?? null;
   const currencyCode = winner?.calculated_price?.currency_code;
 
-  if (!winner || amount === null || !currencyCode) {
+  if (!entry || !winner || amount === null || !currencyCode) {
     return { kind: 'unavailable', label: 'Not available' };
   }
 
-  if (!isPurchasable(winner)) {
+  if (!(winner.inventory_quantity > 0)) {
     return { kind: 'unavailable', label: 'Out of stock' };
   }
 
-  if ((product.variants?.length ?? 0) > 1) {
+  if (entry.variant_count > 1) {
     return { kind: 'options' };
   }
 
@@ -53,20 +43,22 @@ const getPurchase = (
     currencyCode,
     total: amount,
     subtotal: winner.calculated_price?.calculated_amount_without_tax ?? amount,
-    stock: getOfferStock(winner)
+    stock: winner.inventory_quantity
   };
 };
 
+/**
+ * Products are sold through offers, so the card shows the buybox winner's
+ * seller and price. The API picks the winner; see `listProductWinners`.
+ */
 export const toProductCardModel = (
   product: HttpTypes.StoreProduct,
-  offers: StoreOffer[],
+  entry: ProductWinner | undefined,
   rating?: ProductRating
 ): ProductCardModel => {
-  const ranked = rankOffers(offers);
-  // Products are sold through offers, so the card shows the buybox winner's seller and price.
-  const winner = getBuyboxWinner(ranked);
+  const winner = entry?.winner;
 
-  const amount = winner ? getOfferAmount(winner) : null;
+  const amount = winner?.calculated_price?.calculated_amount ?? null;
   const currencyCode = winner?.calculated_price?.currency_code;
   const originalAmount = winner?.calculated_price?.original_amount ?? null;
   const format = (value: number) => convertToLocale({ amount: value, currency_code: currencyCode! });
@@ -85,38 +77,33 @@ export const toProductCardModel = (
     price: hasPrice ? format(amount!) : null,
     originalPrice:
       hasPrice && originalAmount !== null && originalAmount > amount! ? format(originalAmount) : null,
-    priceFrom: hasPrice && ranked.some((offer) => (getOfferAmount(offer) ?? amount!) > amount!),
+    priceFrom: hasPrice && Boolean(entry?.has_higher_price),
     rating: rating && rating.count > 0 ? { value: rating.rating, count: rating.count } : null,
-    purchase: getPurchase(product, winner)
+    purchase: getPurchase(entry)
   };
 };
 
 /**
- * Card models for a grid of products. Offers and ratings are each fetched once
+ * Card models for a grid of products. Winners and ratings are each fetched once
  * for the whole grid rather than once per card.
  */
 export async function buildProductCards(
   products: HttpTypes.StoreProduct[],
-  countryCode: string
+  countryCode: string,
+  /** Show this seller's own offer on every card, for the seller's page. */
+  sellerId?: string
 ): Promise<ProductCardModel[]> {
   if (!products.length) return [];
 
   // Sorted so the same set of products always hits the same cache entry.
   const productIds = products.map(({ id }) => id).sort();
 
-  const [offers, ratings] = await Promise.all([
-    listOffersForProducts({ productIds, countryCode }),
+  const [winners, ratings] = await Promise.all([
+    listProductWinners({ productIds, countryCode, sellerId }),
     listProductRatings(productIds)
   ]);
 
-  const offersByProduct = new Map<string, StoreOffer[]>();
-  for (const offer of offers as StoreOffer[]) {
-    const list = offersByProduct.get(offer.product_id);
-    if (list) list.push(offer);
-    else offersByProduct.set(offer.product_id, [offer]);
-  }
-
   return products.map((product) =>
-    toProductCardModel(product, offersByProduct.get(product.id) ?? [], ratings[product.id])
+    toProductCardModel(product, winners[product.id], ratings[product.id])
   );
 }

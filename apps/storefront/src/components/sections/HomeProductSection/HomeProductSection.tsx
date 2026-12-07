@@ -28,6 +28,7 @@ export const HomeProductSection = async ({
     (
       await listProducts({
         countryCode: locale,
+        forCards: true,
         queryParams: { limit, order: '-created_at' }
       })
     ).response.products;

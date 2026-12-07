@@ -11,6 +11,9 @@ production host with `--base-url`.
 - `loadtest.env`: settings for that stack. Local values only.
 - `run-medusa.mjs`: runs any Medusa command against the stack.
 - `seed-catalog.ts`: grows the seeded catalogue to a realistic size.
+- `vary-catalog.sql`: puts some offers out of stock, makes one seller premium,
+  gives some products tied prices and adds three collections, so those rules
+  and pages are exercised.
 - `k6/journeys.js`: the journeys, using the same requests the storefront sends.
 - `run-load-test.mjs`: runs k6 in Docker and writes `results/<label>.json`.
 
@@ -23,7 +26,11 @@ docker compose -f load-tests/docker-compose.yml up -d
 node load-tests/run-medusa.mjs db:migrate
 node load-tests/run-medusa.mjs exec ./src/scripts/seed.ts
 node load-tests/run-medusa.mjs exec ./load-tests/seed-catalog.ts 2000
+docker compose -f load-tests/docker-compose.yml exec -T postgres psql -U postgres -d ejabali_loadtest < load-tests/vary-catalog.sql
 ```
+
+The `baseline-150` and `hardened-150` results were recorded before
+`vary-catalog.sql` existed and before product grids used `/store/product-winners`.
 
 ## Each run
 

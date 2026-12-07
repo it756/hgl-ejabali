@@ -4,8 +4,7 @@ import { HttpTypes } from '@medusajs/types';
 
 import { sdk } from '../client';
 import { getAuthHeaders } from './cookies';
-import { PRODUCT_LIST_FIELDS } from './products';
-import { getRegion } from './regions';
+import { PRODUCT_CARD_FIELDS } from './products';
 
 // Backed by the Mercur `wishlist` block: every route needs a signed-in customer.
 const WISHLIST_PAGE_SIZE = 200;
@@ -40,18 +39,11 @@ export async function retrieveWishlistProductIds(): Promise<string[] | null> {
 }
 
 /** Saved products with the fields product cards need, or `null` when signed out. */
-export async function listWishlistProducts(
-  countryCode: string
-): Promise<HttpTypes.StoreProduct[] | null> {
+export async function listWishlistProducts(): Promise<HttpTypes.StoreProduct[] | null> {
   const headers = await getAuthHeaders();
   if (!('authorization' in headers)) return null;
 
-  const region = await getRegion(countryCode);
-
-  return fetchWishlist(headers, {
-    fields: PRODUCT_LIST_FIELDS,
-    ...(region ? { region_id: region.id } : {})
-  }).catch((error) => {
+  return fetchWishlist(headers, { fields: PRODUCT_CARD_FIELDS }).catch((error) => {
     console.error('Failed to list wishlist products', error);
     return null;
   });

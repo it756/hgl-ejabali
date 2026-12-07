@@ -37,8 +37,8 @@ describe("browse summary helpers", () => {
       ])
 
       expect(categories.map(({ facets, ...rest }) => rest)).toEqual([
-        { id: "cat_a", product_count: 2, product_image_url: "newest.png" },
-        { id: "cat_b", product_count: 1, product_image_url: null },
+        { id: "cat_a", product_count: 2, product_image_url: "newest.png", collections: [] },
+        { id: "cat_b", product_count: 1, product_image_url: null, collections: [] },
       ])
     })
 
@@ -128,6 +128,26 @@ describe("browse summary helpers", () => {
 
       expect(collections).toEqual([{ id: "col_a", product_count: 2 }])
     })
+
+    it("counts each category's collections", () => {
+      const { categories } = summariseProducts([
+        product("p1", "cat_a", [], { collection_id: "col_a" }),
+        product("p2", "cat_a", [], { collection_id: "col_a" }),
+        product("p3", "cat_a", [], { collection_id: "col_b" }),
+        product("p4", "cat_b", []),
+      ])
+
+      expect(categories.map(({ id, collections }) => ({ id, collections }))).toEqual([
+        {
+          id: "cat_a",
+          collections: [
+            { id: "col_a", product_count: 2 },
+            { id: "col_b", product_count: 1 },
+          ],
+        },
+        { id: "cat_b", collections: [] },
+      ])
+    })
   })
 
   describe("pickAdminImage", () => {
@@ -151,6 +171,18 @@ describe("browse summary helpers", () => {
         collection_id: "col_1",
       })
       expect(parseScope({})).toEqual({})
+    })
+
+    it("narrows a scope to categories, but categories alone are not a scope", () => {
+      expect(parseScope({ q: "boots", category_id: ["cat_a", " ", "cat_b"] })).toEqual({
+        q: "boots",
+        category_id: ["cat_a", "cat_b"],
+      })
+      expect(parseScope({ seller_id: "sel_1", category_id: "cat_a" })).toEqual({
+        seller_id: "sel_1",
+        category_id: ["cat_a"],
+      })
+      expect(parseScope({ category_id: ["cat_a"] })).toEqual({})
     })
   })
 })

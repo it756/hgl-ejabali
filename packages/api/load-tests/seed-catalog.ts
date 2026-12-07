@@ -140,6 +140,8 @@ export default async function seedLoadTestCatalog({ container, args }: ExecArgs)
       const conditionName = CONDITIONS[n % CONDITIONS.length]
       const brand = BRANDS[n % BRANDS.length]
       const model = MODELS[Math.floor(n / BRANDS.length) % MODELS.length]
+      // Every tenth product comes in one size, so cards can add it to the cart directly.
+      const sizes = n % 10 === 0 ? [SIZES[2]] : SIZES
       const images = [
         { url: imageUrl(IMAGE_NAMES[n % IMAGE_NAMES.length]) },
         ...(n % 2 ? [{ url: imageUrl(IMAGE_NAMES[(n + 3) % IMAGE_NAMES.length]) }] : []),
@@ -155,11 +157,11 @@ export default async function seedLoadTestCatalog({ container, args }: ExecArgs)
         thumbnail: images[0].url,
         images,
         attributes: [
-          { id: size.id, value_ids: SIZES.map((name) => valueId(size, name)) },
+          { id: size.id, value_ids: sizes.map((name) => valueId(size, name)) },
           { id: color.id, value_ids: [valueId(color, colorName)] },
           { id: condition.id, value_ids: [valueId(condition, conditionName)] },
         ],
-        variants: SIZES.map((name) => ({
+        variants: sizes.map((name) => ({
           title: `EU ${name}`,
           sku: `LT${n}-EU${name}`,
           options: { Size: name, Color: colorName, Condition: conditionName },

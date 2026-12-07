@@ -117,7 +117,8 @@ k6.on("exit", (code) => {
   for (const name of Object.keys(summary.metrics)) {
     const match = name.match(/^http_req_duration\{name:(.+)\}$/)
     if (match) {
-      endpoints[match[1]] = trend(name)
+      const failed = metric(`http_req_failed{name:${match[1]}}`)?.rate ?? 0
+      endpoints[match[1]] = { ...trend(name), failedRate: Math.round(failed * 10000) / 10000 }
     }
   }
 
@@ -150,7 +151,9 @@ k6.on("exit", (code) => {
   writeFileSync(path.join(here, "results", `${label}.json`), `${JSON.stringify(report, null, 2)}\n`)
 
   const row = (name, t) =>
-    t ? `${name.padEnd(20)} ${String(t.median).padStart(7)} ${String(t.p95).padStart(7)} ${String(t.p99).padStart(7)} ${String(t.count).padStart(7)}` : ""
+    t
+      ? `${name.padEnd(20)} ${String(t.median).padStart(7)} ${String(t.p95).padStart(7)} ${String(t.p99).padStart(7)} ${String(t.count).padStart(7)}${t.failedRate ? `  ${(t.failedRate * 100).toFixed(1)}% failed` : ""}`
+      : ""
   console.log(`\n${label}: ${report.requests} requests, ${report.requestsPerSecond}/s, ${(report.failedRate * 100).toFixed(2)}% failed, ${report.rateLimited} rate limited`)
   console.log(`connections: max ${connections.maxTotal} open, ${connections.maxActive} active (${connections.samples} samples)`)
   console.log(`${"".padEnd(20)} ${"med ms".padStart(7)} ${"p95 ms".padStart(7)} ${"p99 ms".padStart(7)} ${"count".padStart(7)}`)

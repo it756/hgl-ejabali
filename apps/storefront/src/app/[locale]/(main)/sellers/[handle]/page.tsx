@@ -2,7 +2,8 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
 import { RouteFallback } from "@/components/molecules/RouteFallback/RouteFallback"
-import { SellerTabs } from '@/components/organisms/SellerTabs/SellerTabs';
+import { Breadcrumbs } from '@/components/atoms/Breadcrumbs/Breadcrumbs';
+import { SearchProductsListing } from '@/components/sections/ProductListing/SearchProductsListing';
 import { SellerPageHeader } from '@/components/sections/SellerPageHeader/SellerPageHeader';
 import { retrieveCustomer } from "@/lib/data/customer"
 import { listRegions } from "@/lib/data/regions"
@@ -77,7 +78,6 @@ export default function SellerPage(props: PageProps<"/[locale]/sellers/[handle]"
 
 async function SellerContent({ params, searchParams }: PageProps<"/[locale]/sellers/[handle]">) {
   const { handle, locale } = await params
-  const { page } = await searchParams
 
   const [seller, user] = await Promise.all([
     getSellerByHandle(handle),
@@ -88,17 +88,25 @@ async function SellerContent({ params, searchParams }: PageProps<"/[locale]/sell
     notFound()
   }
 
-  const pageNumber = typeof page === "string" ? parseInt(page, 10) || 1 : 1
-
   return (
     <>
-      <SellerPageHeader header seller={seller} user={user} />
-      <SellerTabs
-        tab="offers"
+      <div className="mb-4">
+        <Breadcrumbs
+          items={[
+            { path: "/", label: "Home" },
+            { path: "/categories", label: "All products" },
+            { path: `/sellers/${seller.handle}`, label: seller.name },
+          ]}
+        />
+      </div>
+      <SellerPageHeader seller={seller} user={user} />
+      <h2 className="heading-md mt-8 text-primary">Products</h2>
+      {/* Cards show this seller's own price and stock, not the cheapest seller's. */}
+      <SearchProductsListing
+        path={`/sellers/${seller.handle}`}
         seller_id={seller.id}
-        seller_handle={seller.handle}
         locale={locale}
-        page={pageNumber}
+        searchParams={searchParams}
       />
     </>
   )

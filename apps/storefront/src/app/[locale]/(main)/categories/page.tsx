@@ -5,10 +5,10 @@ import { ListingNarrowing } from '@/components/organisms/ListingNarrowing/Listin
 import { SearchProductsListing } from '@/components/sections/ProductListing/SearchProductsListing';
 import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/helpers/base-url"
-import { getBrowseSummary } from "@/lib/data/browse-summary"
 import { listCategories } from "@/lib/data/categories"
 import { buildCategoryTree } from "@/lib/helpers/category-tree"
-import { buildCategoryNarrowing } from "@/lib/helpers/listing-narrowing"
+import { getCategoryListingNarrowing } from "@/lib/data/listing-narrowing"
+import { parseListingParams } from "@/lib/helpers/listing-params"
 import { listRegions } from "@/lib/data/regions"
 import { searchProducts } from "@/lib/data/products"
 import { PRODUCT_LIMIT } from "@/const"
@@ -122,14 +122,29 @@ export default async function AllCategories({
         <Breadcrumbs items={breadcrumbsItems} />
       </div>
 
-      <h1 className="heading-xl text-primary">All products</h1>
+      <Suspense fallback={<h1 className="heading-xl text-primary">All products</h1>}>
+        <AllProductsHeading searchParams={searchParams} />
+      </Suspense>
 
       <Suspense fallback={null}>
         <AllProductsNarrowing searchParams={searchParams} />
       </Suspense>
 
-      <SearchProductsListing locale={locale} searchParams={searchParams} />
+      <SearchProductsListing path="/categories" locale={locale} searchParams={searchParams} />
     </main>
+  )
+}
+
+// The header search lands here, so the heading names what was searched for.
+async function AllProductsHeading({
+  searchParams,
+}: Pick<PageProps<"/[locale]/categories">, "searchParams">) {
+  const { query } = parseListingParams(await searchParams)
+
+  return (
+    <h1 className="heading-xl text-primary" data-testid="listing-heading">
+      {query ? `Results for “${query}”` : "All products"}
+    </h1>
   )
 }
 
@@ -137,17 +152,15 @@ export default async function AllCategories({
 async function AllProductsNarrowing({
   searchParams,
 }: Pick<PageProps<"/[locale]/categories">, "searchParams">) {
-  const [{ allCategories }, summary, listingParams] = await Promise.all([
+  const [{ allCategories }, listingParams] = await Promise.all([
     listCategories(),
-    getBrowseSummary(),
     searchParams,
   ])
 
   return (
     <ListingNarrowing
-      {...buildCategoryNarrowing({
+      {...await getCategoryListingNarrowing({
         tree: buildCategoryTree(allCategories),
-        summary,
         category: null,
         params: listingParams,
       })}

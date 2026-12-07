@@ -42,6 +42,8 @@ export type CategoryCount = {
   product_count: number
   /** Photo of the newest product in the category. */
   product_image_url: string | null
+  /** Collections the category's products belong to. */
+  collections: { id: string; product_count: number }[]
   facets: Facet[]
 }
 
@@ -111,7 +113,12 @@ const addToFacets = (index: FacetIndex, product: SummaryProduct) => {
 export const summariseProducts = (products: SummaryProduct[]): ProductSummary => {
   const categories = new Map<
     string,
-    { product_count: number; product_image_url: string | null; facets: FacetIndex }
+    {
+      product_count: number
+      product_image_url: string | null
+      collections: Map<string, number>
+      facets: FacetIndex
+    }
   >()
   const collections = new Map<string, number>()
   const facets: FacetIndex = new Map()
@@ -129,11 +136,22 @@ export const summariseProducts = (products: SummaryProduct[]): ProductSummary =>
       }
       let entry = categories.get(category.id)
       if (!entry) {
-        entry = { product_count: 0, product_image_url: null, facets: new Map() }
+        entry = {
+          product_count: 0,
+          product_image_url: null,
+          collections: new Map(),
+          facets: new Map(),
+        }
         categories.set(category.id, entry)
       }
       entry.product_count++
       entry.product_image_url ??= product.thumbnail ?? null
+      if (product.collection_id) {
+        entry.collections.set(
+          product.collection_id,
+          (entry.collections.get(product.collection_id) ?? 0) + 1
+        )
+      }
       addToFacets(entry.facets, product)
     }
   }
@@ -143,6 +161,10 @@ export const summariseProducts = (products: SummaryProduct[]): ProductSummary =>
       id,
       product_count: entry.product_count,
       product_image_url: entry.product_image_url,
+      collections: [...entry.collections].map(([collectionId, product_count]) => ({
+        id: collectionId,
+        product_count,
+      })),
       facets: finishFacets(entry.facets),
     })),
     collections: [...collections].map(([id, product_count]) => ({ id, product_count })),
@@ -175,7 +197,17 @@ export type BrowseSummaryScope = {
   q?: string
   collection_id?: string
   seller_id?: string
+  /** Narrows another scope to these categories; on its own it is not a scope. */
+  category_id?: string[]
 }
+
+const MAX_SCOPE_CATEGORIES = 200
+
+const stringList = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : [value])
+    .filter((entry): entry is string => typeof entry === "string")
+    .map((entry) => entry.trim())
+    .filter(Boolean)
 
 /** The listing a summary is for; empty means the whole catalogue. */
 export const parseScope = (query: Record<string, unknown>): BrowseSummaryScope => {
@@ -185,6 +217,12 @@ export const parseScope = (query: Record<string, unknown>): BrowseSummaryScope =
     if (value) {
       scope[key] = value
     }
+  }
+
+  // The whole catalogue already has per-category counts, and is cached.
+  const categoryIds = stringList(query.category_id).slice(0, MAX_SCOPE_CATEGORIES)
+  if (categoryIds.length && Object.keys(scope).length) {
+    scope.category_id = categoryIds
   }
   return scope
 }

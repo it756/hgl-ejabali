@@ -1,19 +1,12 @@
 import { ProductCard } from "./ProductCard/ProductCard"
-import { OfferCard } from "./OfferCard/OfferCard"
 import { BrandCard } from "./BrandCard/BrandCard"
 import { CategoryCard } from "./CategoryCard/CategoryCard"
 import { BlogCard } from "./BlogCard/BlogCard"
-import { ProductListingHeader } from "./ProductListingHeader/ProductListingHeader"
 import { ProductsList } from "./ProductsList/ProductsList"
-import { ProductsPagination } from "./ProductsPagination/ProductsPagination"
-import { ProductSidebar } from "./ProductSidebar/ProductSidebar"
-import { ProductSearchSidebar } from "./ProductSearchSidebar/ProductSearchSidebar"
-import { ProductListingActiveFilters } from "./ProductListingActiveFilters/ProductListingActiveFilters"
 import { Header } from "./Header/Header"
 import { Footer } from "./Footer/Footer"
 import { SellerHeading } from "./SellerHeading/SellerHeading"
 import { SellerFooter } from "./SellerFooter/SellerFooter"
-import { SellerTabs } from "./SellerTabs/SellerTabs"
 import { CartSummary } from "./CartSummary/CartSummary"
 import { CartItems } from "./CartItems/CartItems"
 import { ProductGallery } from "./ProductGallery/ProductGallery"
@@ -27,17 +20,11 @@ export {
   BrandCard,
   CategoryCard,
   BlogCard,
-  ProductListingHeader,
   ProductsList,
-  ProductsPagination,
-  ProductSidebar,
-  ProductSearchSidebar,
-  ProductListingActiveFilters,
   Header,
   Footer,
   SellerHeading,
   SellerFooter,
-  SellerTabs,
   CartSummary,
   CartItems,
   ProductGallery,
@@ -45,5 +32,4 @@ export {
   CompareOffersModal,
   Addresses,
   CartEmpty,
-  OfferCard,
 }

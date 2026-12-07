@@ -15,6 +15,7 @@ export async function ProductGrid({
   locale,
   columns = 'wide',
   priorityCount = 0,
+  sellerId,
   className,
   'data-testid': dataTestId = 'product-grid'
 }: {
@@ -23,10 +24,12 @@ export async function ProductGrid({
   columns?: ProductGridColumns;
   /** Number of leading cards whose image loads eagerly. */
   priorityCount?: number;
+  /** Cards show this seller's own offer instead of the buybox winner. */
+  sellerId?: string;
   className?: string;
   'data-testid'?: string;
 }) {
-  const cards = await buildProductCards(products, locale);
+  const cards = await buildProductCards(products, locale, sellerId);
 
   return (
     <ul

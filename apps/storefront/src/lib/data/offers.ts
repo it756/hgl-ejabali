@@ -63,55 +63,6 @@ export const listOffers = async ({
     });
 };
 
-const OFFERS_PAGE_SIZE = 200;
-const OFFERS_MAX_PAGES = 10;
-
-/**
- * Every offer for a set of products, for product cards. One request covers a
- * typical grid; larger sets are paged so no product is left without its offers.
- */
-export const listOffersForProducts = async ({
-  productIds,
-  countryCode,
-}: {
-  productIds: string[];
-  countryCode: string;
-}): Promise<OfferDTO[]> => {
-  'use cache';
-  // Offer price and stock change with every order, which sends no webhook.
-  cacheLife('minutes');
-  cacheTag(CACHE_TAGS.offers);
-
-  if (!productIds.length) return [];
-
-  const region = await getRegion(countryCode);
-  const offers: OfferDTO[] = [];
-
-  for (let page = 0; page < OFFERS_MAX_PAGES; page++) {
-    const result = await (
-      sdk.store.offers.query({
-        product_id: productIds,
-        region_id: region?.id,
-        country_code: countryCode,
-        limit: OFFERS_PAGE_SIZE,
-        offset: page * OFFERS_PAGE_SIZE,
-        fields: OFFER_FIELDS,
-        fetchOptions: { cache: 'no-store' },
-      } as never) as unknown as Promise<{ offers: OfferDTO[]; count: number }>
-    ).catch(() => null);
-
-    if (!result) {
-      cacheFailedRead();
-      break;
-    }
-
-    offers.push(...result.offers);
-    if (offers.length >= result.count || !result.offers.length) break;
-  }
-
-  return offers;
-};
-
 export const retrieveOffer = async (
   id: string,
   { countryCode, regionId }: { countryCode?: string; regionId?: string } = {}

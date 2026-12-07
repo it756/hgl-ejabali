@@ -50,6 +50,7 @@ const NewIn = async ({
   } = await listProducts({
     countryCode: locale,
     category_id: collectCategorySubtreeIds(category),
+    forCards: true,
     queryParams: { limit: NEW_IN_LIMIT, order: '-created_at' }
   });
 

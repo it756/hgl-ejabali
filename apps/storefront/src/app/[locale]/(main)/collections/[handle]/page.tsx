@@ -1,7 +1,9 @@
 import { Breadcrumbs } from '@/components/atoms/Breadcrumbs/Breadcrumbs';
+import { ListingNarrowing } from '@/components/organisms/ListingNarrowing/ListingNarrowing';
 import { ProductListingSkeleton } from "@/components/organisms/ProductListingSkeleton/ProductListingSkeleton"
 import { SearchProductsListing } from '@/components/sections/ProductListing/SearchProductsListing';
 import { getCollectionByHandle } from "@/lib/data/collections"
+import { getCollectionListingNarrowing } from "@/lib/data/listing-narrowing"
 import { listRegions } from "@/lib/data/regions"
 import {
   buildHreflangAlternates,
@@ -92,22 +94,30 @@ async function Collection({
 
   if (!collection) notFound()
 
+  const path = `/collections/${collection.handle}`
   const breadcrumbsItems = [
-    {
-      path: collection.handle,
-      label: collection.title,
-    },
+    { path: "/", label: "Home" },
+    { path: "/categories", label: "All products" },
+    { path, label: collection.title },
   ]
+
+  const narrowing = await getCollectionListingNarrowing({
+    collection,
+    params: await searchParams,
+  })
 
   return (
     <>
-      <div className="hidden md:block mb-2">
+      <div className="mb-2">
         <Breadcrumbs items={breadcrumbsItems} />
       </div>
 
       <h1 className="heading-xl text-primary">{collection.title}</h1>
 
+      <ListingNarrowing {...narrowing} />
+
       <SearchProductsListing
+        path={path}
         collection_id={collection.id}
         locale={locale}
         searchParams={searchParams}

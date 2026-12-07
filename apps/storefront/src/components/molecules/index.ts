@@ -8,9 +8,7 @@ import { LoginForm } from './LoginForm/LoginForm';
 import { Modal } from './Modal/Modal';
 import { ParcelAccordion } from './ParcelAccordion/ParcelAccordion';
 import { PrimeCategoryNavbar } from './PrimeCategoryNavbar/PrimeCategoryNavbar';
-import ProductListingLoadingView from './ProductListingLoadingView/ProductListingLoadingView';
 import ProductListingNoResultsView from './ProductListingNoResultsView/ProductListingNoResultsView';
-import ProductListingProductsView from './ProductListingProductsView/ProductListingProductsView';
 import { ProductPageAccordion } from './ProductPageAccordion/ProductPageAccordion';
 import { ProductPostedDate } from './ProductPostedDate/ProductPostedDate';
 import { ProductReportButton } from './ProductReportButton/ProductReportButton';
@@ -61,7 +59,5 @@ export {
   ParcelAccordion,
   AddressForm,
   ProfileDetails,
-  ProductListingLoadingView,
   ProductListingNoResultsView,
-  ProductListingProductsView
 };

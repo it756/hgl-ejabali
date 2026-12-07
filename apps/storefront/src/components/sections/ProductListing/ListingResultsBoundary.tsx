@@ -3,8 +3,9 @@
 import { useSearchParams } from "next/navigation"
 import { ReactNode, Suspense } from "react"
 
-// Keyed by the search string so a filter, sort or page change shows the results
-// fallback while the toolbar and sidebar stay mounted.
+// Keyed by the filters, sort and search words, so changing one shows the
+// results fallback while the toolbar stays mounted. The page number is left
+// out: "load more" keeps the products on screen while the next ones arrive.
 export function ListingResultsBoundary({
   children,
   fallback,
@@ -13,9 +14,12 @@ export function ListingResultsBoundary({
   fallback: ReactNode
 }) {
   const searchParams = useSearchParams()
+  const key = new URLSearchParams(searchParams.toString())
+  key.delete("page")
+  key.sort()
 
   return (
-    <Suspense key={searchParams.toString()} fallback={fallback}>
+    <Suspense key={key.toString()} fallback={fallback}>
       {children}
     </Suspense>
   )
