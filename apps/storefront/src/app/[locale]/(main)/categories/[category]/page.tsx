@@ -1,10 +1,15 @@
 import { ProductListingSkeleton } from "@/components/organisms/ProductListingSkeleton/ProductListingSkeleton"
-import { getCategoryByHandle, collectCategorySubtreeIds } from "@/lib/data/categories"
+import { getCategoryByHandle, collectCategorySubtreeIds, listCategories } from "@/lib/data/categories"
 import { Suspense } from "react"
 
 import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/helpers/base-url"
 import { Breadcrumbs } from '@/components/atoms/Breadcrumbs/Breadcrumbs';
+import { PageTheme } from '@/components/atoms/PageTheme/PageTheme';
+import { ListingNarrowing } from '@/components/organisms/ListingNarrowing/ListingNarrowing';
+import { getCategoryListingNarrowing } from '@/lib/data/listing-narrowing';
+import { buildCategoryTree, getAncestors } from '@/lib/helpers/category-tree';
+import { getThemeForCategoryHandles } from '@/lib/theme/category-themes';
 import { SearchProductsListing } from '@/components/sections/ProductListing/SearchProductsListing';
 import { notFound } from "next/navigation"
 import { listRegions } from "@/lib/data/regions"
@@ -101,11 +106,33 @@ async function Category({
   // product in its sub-categories, not just products attached to the parent.
   const categoryIds = collectCategorySubtreeIds(category)
 
+  const [{ allCategories }, listingParams] = await Promise.all([
+    listCategories(),
+    searchParams,
+  ])
+  const tree = buildCategoryTree(allCategories)
+  const ancestors = getAncestors(tree, category.id)
+
+  // The page takes the colour theme of its top-level department.
+  const departmentHandle = ancestors[0]?.handle ?? categoryHandle
+  const pageTheme = getThemeForCategoryHandles([departmentHandle, categoryHandle])
+
+  const description = tree.byId.get(category.id)?.description?.trim()
+  const narrowing = await getCategoryListingNarrowing({
+    tree,
+    category: tree.byId.get(category.id) ?? category,
+    categoryIds,
+    params: listingParams,
+  })
+
   const breadcrumbsItems = [
-    {
-      path: categoryHandle,
-      label: category.name,
-    },
+    { path: "/", label: "Home" },
+    { path: "/categories", label: "All products" },
+    ...ancestors.map((ancestor) => ({
+      path: `/categories/${ancestor.handle}`,
+      label: ancestor.name,
+    })),
+    { path: `/categories/${categoryHandle}`, label: category.name },
   ]
 
   const baseUrl = getBaseUrl()
@@ -124,6 +151,7 @@ async function Category({
 
   return (
     <>
+      <PageTheme theme={pageTheme} />
       <script
         id="ld-breadcrumbs-category"
         type="application/ld+json"
@@ -131,14 +159,12 @@ async function Category({
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: category.name,
-                item: `${baseUrl}/${locale}/categories/${categoryHandle}`,
-              },
-            ],
+            itemListElement: breadcrumbsItems.map((item, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: item.label,
+              item: `${baseUrl}/${locale}${item.path === "/" ? "" : item.path}`,
+            })),
           }),
         }}
       />
@@ -153,13 +179,20 @@ async function Category({
           }),
         }}
       />
-      <div className="hidden md:block mb-2">
+      <div className="mb-2">
         <Breadcrumbs items={breadcrumbsItems} />
       </div>
 
-      <h1 className="heading-xl uppercase">{category.name}</h1>
+      <h1 className="heading-xl text-primary">{category.name}</h1>
+      {description && (
+        <p className="text-md mt-2 max-w-2xl text-secondary">{description}</p>
+      )}
+
+      <ListingNarrowing {...narrowing} />
 
       <SearchProductsListing
+        path={`/categories/${categoryHandle}`}
+        category={category}
         category_id={categoryIds}
         locale={locale}
         searchParams={searchParams}

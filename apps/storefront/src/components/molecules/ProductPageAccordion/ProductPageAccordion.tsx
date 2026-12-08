@@ -1,61 +1,62 @@
 'use client';
-import { Card } from '@/components/atoms/Card/Card';
-import { MinusThinIcon } from '@/icons';
+
+import { useId, useState } from 'react';
+
+import { CollapseIcon } from '@/icons';
 import { cn } from '@/lib/utils';
-import { useEffect, useRef, useState } from 'react';
 
 export const ProductPageAccordion = ({
   children,
   heading,
   defaultOpen = true,
+  'data-testid': dataTestId
 }: {
   children: React.ReactNode;
   heading: string;
   defaultOpen?: boolean;
+  'data-testid'?: string;
 }) => {
   const [open, setOpen] = useState(defaultOpen);
-  const [contentHeight, setContentHeight] = useState(
-    defaultOpen ? '100%' : 0
-  );
+  const panelId = useId();
 
-  const accordionRef = useRef(null);
-
-  useEffect(() => {
-    if (accordionRef.current)
-      setContentHeight(
-        accordionRef.current['scrollHeight'] || 0
-      );
-  }, []);
-
-  const openHandler = () => {
-    setOpen(!open);
-  };
   return (
-    <Card>
-      <div
-        onClick={openHandler}
-        className='flex justify-between items-center cursor-pointer px-2 py-4'
-      >
-        <h4 className='label-lg uppercase'>{heading}</h4>
-        <div className='relative'>
-          <MinusThinIcon
+    <div
+      className="border-b"
+      data-testid={dataTestId}
+    >
+      <h3>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="label-lg flex w-full items-center justify-between py-5 text-left text-primary"
+        >
+          {heading}
+          <CollapseIcon
+            size={20}
             className={cn(
-              'absolute top-0 left-0 transition-all duration-300',
-              !open && 'rotate-90'
+              'shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+              open && 'rotate-180'
             )}
           />
-          <MinusThinIcon />
+        </button>
+      </h3>
+      {/* Grid rows animate the height without measuring the content. */}
+      <div
+        id={panelId}
+        className={cn(
+          'grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
+          open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+        )}
+      >
+        <div
+          className="overflow-hidden"
+          inert={!open}
+        >
+          <div className="pb-5">{children}</div>
         </div>
       </div>
-      <div
-        ref={accordionRef}
-        className={cn(
-          'transition-all duration-300 h-full overflow-hidden px-2'
-        )}
-        style={{ maxHeight: open ? contentHeight : 0 }}
-      >
-        <div className='py-2'>{children}</div>
-      </div>
-    </Card>
+    </div>
   );
 };

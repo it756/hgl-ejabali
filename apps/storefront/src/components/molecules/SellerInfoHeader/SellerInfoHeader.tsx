@@ -22,7 +22,7 @@ export const SellerInfoHeader = ({
 }) => (
   <div
     className={clsx(
-      "flex gap-4 w-full p-5 items-center",
+      "flex w-full items-center gap-4 py-3",
       bottomBorder && "border-b"
     )}
   >

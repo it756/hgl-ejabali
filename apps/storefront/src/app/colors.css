@@ -148,7 +148,7 @@
     --content-warning-on-primary: var(--neutral-0);
     --content-warning-on-secondary: var(--yellow-800);
 
-    --content-disabled: var(--neutral-400);
+    --content-disabled: var(--neutral-500);
 
     --border-primary: var(--neutral-50);
     --border-secondary: var(--neutral-800);
@@ -160,4 +160,129 @@
     --border-warning-primary: var(--yellow-800);
     --border-warning-secondary: var(--yellow-50);
     --border-disabled: var(--neutral-400);
+
+    /* Accent: the one colour a category theme changes. */
+    --accent: 31, 91, 255;
+    --accent-on: 255, 255, 255;
+
+    /* Dims the page behind overlays (sidebar drawer, mega menu). */
+    --overlay: rgba(9, 9, 9, 0.4);
+
+    color-scheme: light;
+}
+
+/* Dark mode redefines the same semantic tokens; components never branch on the mode. */
+:root.dark {
+    --bg-primary: 10, 10, 12;
+    --bg-secondary: 20, 20, 23;
+    --bg-tertiary: 245, 245, 245;
+
+    --bg-component-primary: 17, 17, 20;
+    --bg-component-primary-hover: 28, 28, 32;
+    --bg-component-primary-pressed: 38, 38, 43;
+    --bg-component-secondary: 24, 24, 28;
+    --bg-component-secondary-hover: 34, 34, 39;
+    --bg-component-secondary-pressed: 44, 44, 50;
+
+    --bg-action-primary: 245, 245, 245;
+    --bg-action-primary-hover: 226, 226, 226;
+    --bg-action-primary-pressed: 198, 198, 198;
+    --bg-action-secondary: rgba(255, 255, 255, 0.08);
+    --bg-action-secondary-hover: rgba(255, 255, 255, 0.14);
+    --bg-action-secondary-pressed: rgba(255, 255, 255, 0.22);
+    --bg-action-tertiary: rgba(255, 255, 255, 0.08);
+    --bg-action-tertiary-hover: rgba(255, 255, 255, 0.14);
+    --bg-action-tertiary-pressed: rgba(255, 255, 255, 0.22);
+
+    --bg-negative-secondary: var(--red-900);
+    --bg-negative-secondary-hover: var(--red-800);
+    --bg-negative-secondary-pressed: var(--red-700);
+
+    --bg-positive-secondary: var(--green-900);
+    --bg-positive-secondary-hover: var(--green-800);
+    --bg-positive-secondary-pressed: var(--green-700);
+
+    --bg-warning-secondary: var(--yellow-900);
+    --bg-warning-secondary-hover: var(--yellow-800);
+    --bg-warning-secondary-pressed: var(--yellow-700);
+
+    --bg-disabled: 46, 46, 51;
+
+    --content-primary: 245, 245, 245;
+    --content-secondary: 163, 163, 163;
+    --content-tertiary: 10, 10, 12;
+
+    --content-action-primary: 245, 245, 245;
+    --content-action-primary-hover: 226, 226, 226;
+    --content-action-primary-pressed: 198, 198, 198;
+    --content-action-on-primary: 10, 10, 12;
+    --content-action-on-secondary: 245, 245, 245;
+    --content-action-on-tertiary: 10, 10, 12;
+
+    --content-positive-primary: var(--green-300);
+    --content-positive-on-secondary: var(--green-100);
+
+    --content-negative-primary: var(--red-300);
+    --content-negative-on-secondary: var(--red-100);
+
+    --content-warning-primary: var(--yellow-300);
+    --content-warning-on-secondary: var(--yellow-100);
+
+    --content-disabled: 150, 150, 150;
+
+    --border-primary: 38, 38, 43;
+    --border-secondary: 198, 198, 198;
+    --border-action: 245, 245, 245;
+    --border-negative-primary: var(--red-400);
+    --border-negative-secondary: var(--red-800);
+    --border-positive-primary: var(--green-400);
+    --border-positive-secondary: var(--green-800);
+    --border-warning-primary: var(--yellow-400);
+    --border-warning-secondary: var(--yellow-800);
+    --border-disabled: 82, 82, 82;
+
+    --accent: 91, 140, 255;
+    --accent-on: 10, 10, 12;
+
+    --overlay: rgba(0, 0, 0, 0.6);
+
+    color-scheme: dark;
+}
+
+/*
+ * Category themes. A page declares its theme with a [data-page-theme] marker
+ * (see components/atoms/PageTheme); the shared header, sidebar, category bar,
+ * mega menu and floating cart pick it up through --accent. Light values are
+ * darkened where needed so the accent keeps AA contrast as text on white.
+ */
+:root:has([data-page-theme="clothing"]) {
+    --accent: 138, 111, 78;
+}
+:root:has([data-page-theme="groceries"]) {
+    --accent: 31, 107, 58;
+}
+:root:has([data-page-theme="footwear"]) {
+    --accent: 51, 55, 61;
+}
+:root:has([data-page-theme="home-living"]) {
+    --accent: 122, 78, 45;
+}
+:root:has([data-page-theme="beauty"]) {
+    --accent: 168, 84, 106;
+}
+
+:root.dark:has([data-page-theme="clothing"]) {
+    --accent: 216, 195, 165;
+}
+:root.dark:has([data-page-theme="groceries"]) {
+    --accent: 95, 191, 130;
+}
+:root.dark:has([data-page-theme="footwear"]) {
+    --accent: 196, 201, 209;
+}
+:root.dark:has([data-page-theme="home-living"]) {
+    --accent: 201, 154, 107;
+}
+:root.dark:has([data-page-theme="beauty"]) {
+    --accent: 227, 163, 179;
 }

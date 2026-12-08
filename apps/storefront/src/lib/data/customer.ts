@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { sdk } from '../client';
 import {
   getAuthHeaders,
+  getShopperHeaders,
   getCacheOptions,
   getCacheTag,
   getCartId,
@@ -64,12 +65,15 @@ export async function signup(formData: FormData) {
   };
 
   try {
+    const shopperHeaders = await getShopperHeaders();
+
     const token = await (sdk.auth.$actorType.$authProvider.register
       .mutate({
         $actorType: 'customer',
         $authProvider: 'emailpass',
         email: customerForm.email,
-        password: password
+        password: password,
+        fetchOptions: { headers: shopperHeaders }
       } as never) as unknown as Promise<{ token: string }>)
       .then(({ token }) => token);
 
@@ -89,7 +93,8 @@ export async function signup(formData: FormData) {
         $actorType: 'customer',
         $authProvider: 'emailpass',
         email: customerForm.email,
-        password
+        password,
+        fetchOptions: { headers: shopperHeaders }
       } as never) as unknown as Promise<{ token: string }>)
       .then(({ token }) => token);
 
@@ -112,7 +117,13 @@ export async function login(formData: FormData) {
 
   try {
     const token = await (sdk.auth.$actorType.$authProvider
-      .mutate({ $actorType: 'customer', $authProvider: 'emailpass', email, password } as never) as unknown as Promise<{ token: string }>)
+      .mutate({
+        $actorType: 'customer',
+        $authProvider: 'emailpass',
+        email,
+        password,
+        fetchOptions: { headers: await getShopperHeaders() }
+      } as never) as unknown as Promise<{ token: string }>)
       .then(({ token }) => token);
     await setAuthToken(token as string);
     const customerCacheTag = await getCacheTag('customers');
@@ -272,7 +283,8 @@ export const sendResetPasswordEmail = async (email: string) => {
     .mutate({
       $actorType: 'customer',
       $authProvider: 'emailpass',
-      identifier: email
+      identifier: email,
+      fetchOptions: { headers: await getShopperHeaders() }
     } as never) as unknown as Promise<unknown>)
     .then(() => {
       return { success: true, error: null };

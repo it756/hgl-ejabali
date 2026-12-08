@@ -1,7 +1,14 @@
+import { Suspense } from "react"
+
 import { Breadcrumbs } from '@/components/atoms/Breadcrumbs/Breadcrumbs';
+import { ListingNarrowing } from '@/components/organisms/ListingNarrowing/ListingNarrowing';
 import { SearchProductsListing } from '@/components/sections/ProductListing/SearchProductsListing';
 import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/helpers/base-url"
+import { listCategories } from "@/lib/data/categories"
+import { buildCategoryTree } from "@/lib/helpers/category-tree"
+import { getCategoryListingNarrowing } from "@/lib/data/listing-narrowing"
+import { parseListingParams } from "@/lib/helpers/listing-params"
 import { listRegions } from "@/lib/data/regions"
 import { searchProducts } from "@/lib/data/products"
 import { PRODUCT_LIMIT } from "@/const"
@@ -63,10 +70,8 @@ export default async function AllCategories({
   const { locale } = await params
 
   const breadcrumbsItems = [
-    {
-      path: "/",
-      label: "All Products",
-    },
+    { path: "/", label: "Home" },
+    { path: "/categories", label: "All products" },
   ]
 
   const baseUrl = getBaseUrl()
@@ -113,13 +118,52 @@ export default async function AllCategories({
           }),
         }}
       />
-      <div className="hidden md:block mb-2">
+      <div className="mb-2">
         <Breadcrumbs items={breadcrumbsItems} />
       </div>
 
-      <h1 className="heading-xl uppercase">All Products</h1>
+      <Suspense fallback={<h1 className="heading-xl text-primary">All products</h1>}>
+        <AllProductsHeading searchParams={searchParams} />
+      </Suspense>
 
-      <SearchProductsListing locale={locale} searchParams={searchParams} />
+      <Suspense fallback={null}>
+        <AllProductsNarrowing searchParams={searchParams} />
+      </Suspense>
+
+      <SearchProductsListing path="/categories" locale={locale} searchParams={searchParams} />
     </main>
+  )
+}
+
+// The header search lands here, so the heading names what was searched for.
+async function AllProductsHeading({
+  searchParams,
+}: Pick<PageProps<"/[locale]/categories">, "searchParams">) {
+  const { query } = parseListingParams(await searchParams)
+
+  return (
+    <h1 className="heading-xl text-primary" data-testid="listing-heading">
+      {query ? `Results for “${query}”` : "All products"}
+    </h1>
+  )
+}
+
+// Reads the address, so it streams in apart from the static page shell.
+async function AllProductsNarrowing({
+  searchParams,
+}: Pick<PageProps<"/[locale]/categories">, "searchParams">) {
+  const [{ allCategories }, listingParams] = await Promise.all([
+    listCategories(),
+    searchParams,
+  ])
+
+  return (
+    <ListingNarrowing
+      {...await getCategoryListingNarrowing({
+        tree: buildCategoryTree(allCategories),
+        category: null,
+        params: listingParams,
+      })}
+    />
   )
 }

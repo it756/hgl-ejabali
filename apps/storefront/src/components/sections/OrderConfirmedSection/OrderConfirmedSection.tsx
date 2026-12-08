@@ -14,13 +14,13 @@ export const OrderConfirmedSection = ({
     <div className="py-6">
       <div className="content-container flex flex-col justify-center items-center gap-y-10 max-w-4xl h-full w-full mx-auto">
         <div
-          className="flex flex-col gap-4 max-w-4xl h-full bg-white w-full py-10"
+          className="flex flex-col gap-4 max-w-4xl h-full bg-primary w-full py-10"
           data-testid="order-complete-container"
         >
           <div className="text-center w-full">
             <Heading
               level="h1"
-              className="flex flex-col gap-y-3 text-ui-fg-base text-3xl mb-4"
+              className="flex flex-col gap-y-3 text-primary text-3xl mb-4"
             >
               <span>Thank you!</span>
               <span>Your order was placed successfully.</span>
@@ -29,7 +29,7 @@ export const OrderConfirmedSection = ({
             <Text>
               We have sent the order confirmation details to{" "}
               <span
-                className="text-ui-fg-medium-plus font-semibold"
+                className="text-primary font-semibold"
                 data-testid="order-email"
               >
                 {order.email}

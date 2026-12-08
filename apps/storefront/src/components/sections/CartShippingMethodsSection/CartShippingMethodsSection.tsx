@@ -180,7 +180,7 @@ const CartShippingMethodsSection: FC<ShippingProps> = ({ cart, availableShipping
   );
 
   return (
-    <div className="bg-ui-bg-interactive rounded-sm border p-4">
+    <div className="bg-action rounded-sm border p-4">
       <div className="mb-6 flex flex-row items-center justify-between">
         <Heading
           level="h2"
@@ -230,7 +230,7 @@ const CartShippingMethodsSection: FC<ShippingProps> = ({ cart, availableShipping
                           <div className="relative">
                             <Listbox.Button
                               className={clsx(
-                                'text-base-regular relative flex h-12 w-full cursor-default items-center justify-between rounded-lg border bg-component-secondary px-4 text-left focus:outline-none focus-visible:border-gray-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-300'
+                                'text-base-regular relative flex h-12 w-full cursor-default items-center justify-between rounded-lg border bg-component-secondary px-4 text-left focus:outline-none focus-visible:border-action focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-offset-2'
                               )}
                             >
                               {({ open }) => (
@@ -253,12 +253,12 @@ const CartShippingMethodsSection: FC<ShippingProps> = ({ cart, availableShipping
                               leaveTo="opacity-0"
                             >
                               <Listbox.Options
-                                className="text-small-regular border-top-0 absolute z-20 max-h-60 w-full overflow-auto rounded-lg border bg-white focus:outline-none sm:text-sm"
+                                className="text-small-regular border-top-0 absolute z-20 max-h-60 w-full overflow-auto rounded-lg border bg-primary focus:outline-none sm:text-sm"
                                 data-testid="shipping-address-options"
                               >
                                 {groupedBySellerId[key].map((option: any) => (
                                   <Listbox.Option
-                                    className="relative cursor-pointer select-none border-b py-4 pl-6 pr-10 hover:bg-gray-50"
+                                    className="relative cursor-pointer select-none border-b py-4 pl-6 pr-10 hover:bg-action-secondary-hover"
                                     value={option.id}
                                     key={option.id}
                                   >
@@ -333,8 +333,8 @@ const CartShippingMethodsSection: FC<ShippingProps> = ({ cart, availableShipping
                     key={method.id}
                     className="mb-4 rounded-md border p-4"
                   >
-                    <Text className="txt-medium-plus text-ui-fg-base mb-1">Method</Text>
-                    <Text className="txt-medium text-ui-fg-subtle">
+                    <Text className="txt-medium-plus text-primary mb-1">Method</Text>
+                    <Text className="txt-medium text-secondary">
                       {method.name}{' '}
                       {convertToLocale({
                         amount: method.amount!,

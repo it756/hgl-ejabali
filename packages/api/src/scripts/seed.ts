@@ -39,6 +39,8 @@ import {
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows";
 
+import { seedProductGroups } from "./seed-groups";
+
 // Demo catalog with fictional brands and generic product names. Titles, brands,
 // and colorways are invented for a trademark-safe marketplace demo — they do not
 // reference any real brand or protected product design. Product images are generic
@@ -619,6 +621,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
     logger.info(
       "Demo sellers already exist, skipping seller, product and offer seeding."
     );
+    await seedProductGroups(container);
     logger.info("Finished seeding.");
     return;
   }
@@ -1031,6 +1034,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
   logger.info(
     `Finished creating ${offers.length} offers across ${sellers.length} sellers.`
   );
+
+  await seedProductGroups(container);
 
   logger.info("Finished seeding.");
 }

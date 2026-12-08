@@ -31,15 +31,34 @@ const resolveProductHandle = async (
   }
 }
 
+// Events that carry no product or offer: each clears a fixed set of tags.
+const CATALOG_EVENT_TAGS: [prefix: string, tags: string[]][] = [
+  ["product-category.", ["categories", "browse-summary"]],
+  ["product-collection.", ["collections", "browse-summary"]],
+  ["product-attribute", ["attributes", "browse-summary"]],
+  ["review.", ["ratings"]],
+]
+
 const buildTags = async (
   container: SubscriberArgs["container"],
   eventName: string,
   payload: EventPayload
 ): Promise<string[]> => {
+  const catalogTags = CATALOG_EVENT_TAGS.find(([prefix]) =>
+    eventName.startsWith(prefix)
+  )?.[1]
+  if (catalogTags) {
+    return catalogTags
+  }
+
   const tags = new Set<string>(["products"])
 
   const isOffer = eventName.startsWith("offer.")
   const productId = isOffer ? payload.product_id : payload.id
+
+  if (!isOffer) {
+    tags.add("browse-summary")
+  }
 
   const handle = await resolveProductHandle(container, productId)
   if (handle) {
@@ -104,6 +123,22 @@ export const config: SubscriberConfig = {
     ProductWorkflowEvents.PUBLISHED,
     ProductWorkflowEvents.REJECTED,
     "product.updated",
+    "product-category.created",
+    "product-category.updated",
+    "product-category.deleted",
+    "product-collection.created",
+    "product-collection.updated",
+    "product-collection.deleted",
+    "product-attribute.created",
+    "product-attribute.updated",
+    "product-attribute.deleted",
+    "product-attribute-value.created",
+    "product-attribute-value.updated",
+    "product-attribute-value.deleted",
+    "review.review.created",
+    "review.review.updated",
+    "review.review.deleted",
+    "review.review.restored",
   ],
   context: {
     subscriberId: "storefront-cache-revalidate-handler",

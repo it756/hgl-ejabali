@@ -34,7 +34,7 @@ export function HomePopularBrandsSection() {
     <section className='bg-action px-4 py-8 md:px-6 lg:px-8 w-full'>
       <div className='mb-6 flex items-center justify-between'>
         <h2 className='heading-lg text-tertiary'>
-          POPULAR BRANDS
+          Popular brands
         </h2>
       </div>
       <Carousel

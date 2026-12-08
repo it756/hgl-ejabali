@@ -1,25 +1,40 @@
 import { HttpTypes } from '@medusajs/types';
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { sortProducts } from '@/lib/helpers/sort-products';
-import { SortOptions } from '@/types/product';
+import type { ListingSort } from '@/lib/helpers/listing-params';
 
 import { sdk } from '../client';
 import { CACHE_TAGS, cacheFailedRead } from './cache-tags';
 import { getRegion, retrieveRegion } from './regions';
 
-const PRODUCT_LIST_FIELDS =
-  '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*attribute_values,*attribute_values.attribute';
-
-export type SearchFacetBucket = { value: string; count: number };
+// *categories lets a product page pick its category theme.
+export const PRODUCT_LIST_FIELDS =
+  '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*attribute_values,*attribute_values.attribute,*categories';
 
 /**
- * Storefront filter facets. `attributes` is keyed by the global product
- * attribute handle (e.g. `size`, `color`, `condition`); each entry is the list
- * of selectable values. Backed by `GET /store/product-attributes`.
+ * What a product card shows. Price, seller and variant count come from
+ * `/store/product-winners`, so the list carries no variants: with them, and a
+ * region to price them, the same request is about ten times slower.
+ */
+export const PRODUCT_CARD_FIELDS = 'id,title,handle,thumbnail,created_at,*images';
+
+// The API reads the seller from `attributes`: its validator rejects unknown query fields.
+const SELLER_FILTER_KEY = '_seller_id';
+
+const SORT_ORDER: Record<ListingSort, string> = {
+  created_at: '-created_at',
+  title: 'title'
+};
+
+export type SearchFacetBucket = { value: string };
+
+/**
+ * Every filterable attribute value in the catalogue, without counts. Only the
+ * fallback for the filter panel when the browse summary cannot be read. Backed
+ * by `GET /store/product-attributes`.
  */
 export type SearchFacets = {
-  attributes: Record<string, SearchFacetBucket[]>;
+  attributes: Record<string, { name: string; isOption: boolean; values: SearchFacetBucket[] }>;
 };
 
 type StoreProductAttribute = {
@@ -48,7 +63,7 @@ const queryProducts = (query: Record<string, unknown>) =>
 export const getSearchFacets = async (): Promise<SearchFacets> => {
   'use cache';
   cacheLife('hours');
-  cacheTag(CACHE_TAGS.products);
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.attributes);
 
   const { product_attributes } = await (
     sdk.store.productAttributes.query({
@@ -64,15 +79,16 @@ export const getSearchFacets = async (): Promise<SearchFacets> => {
     return { product_attributes: [] as StoreProductAttribute[] };
   });
 
-  const attributes: Record<string, SearchFacetBucket[]> = {};
+  const attributes: SearchFacets['attributes'] = {};
   for (const attribute of product_attributes) {
-    attributes[attribute.handle] = (attribute.values ?? [])
-      .slice()
-      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
-      .map((value) => ({
-        value: value.name,
-        count: 1,
-      }));
+    attributes[attribute.handle] = {
+      name: attribute.name,
+      isOption: attribute.is_variant_axis,
+      values: (attribute.values ?? [])
+        .slice()
+        .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+        .map((value) => ({ value: value.name }))
+    };
   }
 
   return { attributes };
@@ -93,6 +109,7 @@ export const listProducts = async ({
   regionId,
   category_id,
   collection_id,
+  forCards = false,
 }: {
   pageParam?: number;
   queryParams?: ProductQueryParams;
@@ -100,6 +117,8 @@ export const listProducts = async ({
   collection_id?: string;
   countryCode?: string;
   regionId?: string;
+  /** Fetch only what product cards and thumbnails show, without variants or prices. */
+  forCards?: boolean;
 }): Promise<ProductListResult> => {
   'use cache';
   cacheLife('max');
@@ -131,7 +150,8 @@ export const listProducts = async ({
     collection_id,
     limit,
     offset,
-    region_id: region.id,
+    // A region makes the API price every variant, which cards do not need.
+    ...(forCards ? { fields: PRODUCT_CARD_FIELDS } : { region_id: region.id }),
     ...queryParams,
   })
     .then(({ products, count }) => {
@@ -159,34 +179,25 @@ export type ProductSearchParams = {
   regionId?: string;
   category_id?: string | string[];
   collection_id?: string | string[];
-  seller_id?: string | string[];
+  seller_id?: string;
   attributes?: Record<string, string | string[]>;
-  page?: number;
+  /** Products to skip. Listings that "load more" read from the start, so this is usually 0. */
+  offset?: number;
   limit?: number;
-  sortBy?: SortOptions;
+  sortBy?: ListingSort;
 };
 
 export type ProductSearchResult = {
   products: HttpTypes.StoreProduct[];
   count: number;
-  nextPage: number | null;
 };
 
-export const isDefaultProductSearch = ({
-  query,
-  attributes,
-  page = 1,
-  sortBy,
-}: ProductSearchParams) =>
+export const isDefaultProductSearch = ({ query, attributes, offset = 0, sortBy }: ProductSearchParams) =>
   !query &&
-  page <= 1 &&
+  offset <= 0 &&
   (!sortBy || sortBy === 'created_at') &&
   !Object.keys(attributes ?? {}).length;
 
-/**
- * Price sorts are applied after fetching because `/store/products` can only order
- * by product columns.
- */
 const fetchProductSearch = async ({
   query,
   countryCode,
@@ -195,49 +206,42 @@ const fetchProductSearch = async ({
   collection_id,
   seller_id,
   attributes,
-  page = 1,
+  offset = 0,
   limit = 12,
-  sortBy,
+  sortBy = 'created_at',
 }: ProductSearchParams): Promise<ProductSearchResult & { failed?: boolean }> => {
   const region = countryCode ? await getRegion(countryCode) : { id: regionId };
 
   if (!region?.id) {
-    return { products: [], count: 0, nextPage: null, failed: true };
+    return { products: [], count: 0, failed: true };
   }
 
-  const offset = Math.max(page - 1, 0) * limit;
-  const order = !sortBy || sortBy === 'created_at' ? '-created_at' : undefined;
-
-  const hasAttributeFilters = attributes && Object.keys(attributes).length > 0;
+  const filters = {
+    ...attributes,
+    ...(seller_id ? { [SELLER_FILTER_KEY]: seller_id } : {}),
+  };
 
   const result = await queryProducts({
     ...(query ? { q: query } : {}),
-    region_id: region.id,
+    // Cards take price and seller from the winners route, so no region is sent.
+    fields: PRODUCT_CARD_FIELDS,
     category_id,
     collection_id,
-    seller_id,
-    ...(hasAttributeFilters ? { attributes } : {}),
-    order,
+    ...(Object.keys(filters).length ? { attributes: filters } : {}),
+    order: SORT_ORDER[sortBy] ?? SORT_ORDER.created_at,
     limit,
-    offset,
+    offset: Math.max(offset, 0),
   }).catch(() => null);
 
   if (!result) {
-    return { products: [], count: 0, nextPage: null, failed: true };
+    return { products: [], count: 0, failed: true };
   }
 
-  const ordered =
-    sortBy === 'price_asc' || sortBy === 'price_desc'
-      ? sortProducts(result.products, sortBy)
-      : result.products;
-
-  const nextPage = result.count > offset + limit ? page + 1 : null;
-
-  return { products: ordered, count: result.count, nextPage };
+  return { products: result.products, count: result.count };
 };
 
-// Only the default first page of a listing is cached: each filter, sort, query
-// and page combination would be a rarely reused cache entry.
+// Only unfiltered listings in the default order are cached: each filter, sort
+// and query combination would be a rarely reused cache entry.
 const getDefaultProductSearch = async (
   params: ProductSearchParams
 ): Promise<ProductSearchResult> => {

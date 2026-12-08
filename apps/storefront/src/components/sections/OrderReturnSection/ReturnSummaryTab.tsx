@@ -80,7 +80,7 @@ export const ReturnSummaryTab = ({
           </span>
         </p>
         <Button
-          className="label-md w-full uppercase"
+          className="label-md w-full"
           disabled={
             (tab === 0 && !selected.length) || (tab === 1 && !returnMethod)
           }

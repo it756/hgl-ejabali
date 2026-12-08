@@ -86,7 +86,7 @@ export const OrderReturnSection = ({
           <LocalizedClientLink href={`/user/orders/${order.order_group.id}`}>
             <Button
               variant="tonal"
-              className="label-md text-action-on-secondary uppercase flex items-center gap-2"
+              className="label-md text-action-on-secondary flex items-center gap-2"
             >
               <ArrowLeftIcon className="size-4" />
               Order details
@@ -95,7 +95,7 @@ export const OrderReturnSection = ({
         ) : (
           <Button
             variant="tonal"
-            className="label-md text-action-on-secondary uppercase flex items-center gap-2"
+            className="label-md text-action-on-secondary flex items-center gap-2"
             onClick={() => setTab(0)}
           >
             <ArrowLeftIcon className="size-4" />
@@ -106,7 +106,7 @@ export const OrderReturnSection = ({
           <div className="col-span-4">
             <div className="mb-4">
               <StepProgressBar
-                steps={["SELECT ITEMS TO RETURN", "SELECT RETURN METHOD"]}
+                steps={["Select items to return", "Select return method"]}
                 currentStep={tab}
               />
             </div>

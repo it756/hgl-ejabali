@@ -5,12 +5,8 @@ export const ProductDetailsSeller = ({ seller }: { seller?: SellerDTO }) => {
   if (!seller) return null
 
   return (
-    <div className="border rounded-sm">
-      <div>
-          <div className="flex justify-between">
-            <SellerInfo seller={seller} showArrow bottomBorder showReviews={false} />
-          </div>
-      </div>
+    <div className="border-b py-2" data-testid="product-details-seller">
+      <SellerInfo seller={seller} showArrow showReviews={false} />
     </div>
   )
 }

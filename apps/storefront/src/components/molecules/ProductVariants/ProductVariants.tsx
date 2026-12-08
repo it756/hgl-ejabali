@@ -19,7 +19,7 @@ export const ProductVariants = ({
   }
 
   return (
-    <div className="my-4 space-y-2" data-testid="product-variants">
+    <div className="mt-6 space-y-4" data-testid="product-variants">
       {(product.options || []).map(
         ({ id, title, values }: HttpTypes.StoreProductOption) => (
           <div key={id} data-testid={`product-variant-${title.toLowerCase()}`}>

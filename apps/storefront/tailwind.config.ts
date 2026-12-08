@@ -70,6 +70,11 @@ export default {
         },
       },
       colors: {
+        accent: {
+          DEFAULT: "rgba(var(--accent))",
+          on: "rgba(var(--accent-on))",
+        },
+        overlay: "var(--overlay)",
         primary: "rgba(var(--content-primary))",
         secondary: "rgba(var(--content-secondary))",
         tertiary: "rgba(var(--content-tertiary))",
@@ -129,7 +134,12 @@ export default {
         xs: "4px",
         sm: "8px",
         md: "16px",
+        lg: "24px",
+        xl: "32px",
         full: "1000px",
+      },
+      fontFamily: {
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       fill: {
         primary: "rgba(var(--content-action-on-primary))",

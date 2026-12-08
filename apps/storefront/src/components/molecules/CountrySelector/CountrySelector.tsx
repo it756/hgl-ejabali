@@ -15,7 +15,6 @@ import { HttpTypes } from "@medusajs/types"
 
 import { useLocale } from "@/components/providers/Locale/LocaleProvider"
 import { updateRegionWithValidation } from "@/lib/data/cart"
-import { Label } from "@medusajs/ui"
 import { toast } from "@/lib/helpers/toast"
 
 type CountryOption = {
@@ -81,8 +80,8 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
   }
 
   return (
-    <div className="md:flex gap-2 items-center justify-end relative">
-      <Label className="label-md hidden md:block">Shipping to</Label>
+    <div className="relative flex items-center justify-between gap-4" data-testid="country-selector">
+      <span className="label-md text-primary">Shipping to</span>
       <div>
         <Listbox
           onChange={handleChange}
@@ -92,7 +91,7 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
               : undefined
           }
         >
-          <ListboxButton className="relative w-16 flex justify-between items-center h-10 bg-component-secondary text-left  cursor-default focus:outline-none border rounded-lg focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-white focus-visible:ring-offset-gray-300 focus-visible:ring-offset-2 focus-visible:border-gray-300 text-base-regular">
+          <ListboxButton aria-label="Shipping country" className="label-md relative flex h-8 w-[60px] items-center justify-between rounded-full border bg-component-secondary text-left text-primary">
             <div className="txt-compact-small flex items-start mx-auto">
               {current && (
                 <span className="txt-compact-small flex items-center gap-x-2">
@@ -111,20 +110,20 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
               )}
             </div>
           </ListboxButton>
-          <div className="flex relative w-16">
+          <div className="relative flex w-[60px]">
             <Transition
               as={Fragment}
               leave="transition ease-in duration-150"
               leaveFrom="opacity-100"
               leaveTo="opacity-0"
             >
-              <ListboxOptions className="no-scrollbar absolute z-20 overflow-auto text-small-regular bg-white border rounded-lg border-top-0 max-h-60 focus:outline-none sm:text-sm">
+              <ListboxOptions className="no-scrollbar text-md absolute bottom-10 z-20 max-h-60 overflow-auto rounded-sm border bg-primary text-primary focus:outline-none">
                 {options?.map((o, index) => {
                   return (
                     <ListboxOption
                       key={index}
                       value={o}
-                      className="cursor-pointer select-none relative w-16 hover:bg-gray-50 py-2 border-b"
+                      className="relative w-[60px] cursor-pointer select-none py-2 hover:bg-action-secondary-hover data-[focus]:bg-action-secondary-hover"
                     >
                       <span className="flex items-center gap-x-2 pl-2">
                         {/* @ts-ignore */}

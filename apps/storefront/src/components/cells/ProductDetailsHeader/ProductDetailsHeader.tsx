@@ -21,6 +21,10 @@ import { toast } from "@/lib/helpers/toast"
 import { useCartContext } from "@/components/providers"
 import { useCartDrawer } from "@/components/providers/Cart/drawer"
 import { MinusThinIcon, PlusIcon } from "@/icons"
+import { StarRating } from "@/components/atoms/StarRating/StarRating"
+import { WishlistButton } from "@/components/cells/WishlistButton/WishlistButton"
+import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
+import type { ProductRating } from "@/lib/data/ratings"
 
 const optionsAsKeymap = (
   variantOptions: HttpTypes.StoreProductVariant["options"]
@@ -44,12 +48,14 @@ export const ProductDetailsHeader = ({
   user,
   offers = [],
   seller,
+  rating,
 }: {
   product: HttpTypes.StoreProduct
   locale: string
   user: HttpTypes.StoreCustomer | null
   offers?: StoreOffer[]
   seller?: SellerDTO
+  rating?: ProductRating
 }) => {
   const { addToCart, cart, isAddingItem } = useCartContext()
   const { allSearchParams } = useGetAllSearchParams()
@@ -153,41 +159,69 @@ export const ProductDetailsHeader = ({
   }
 
   return (
-    <div className="border rounded-sm p-5" data-testid="product-details-header">
-      <div className="flex justify-between">
-        <div>
-          <h1 className="heading-lg text-primary" data-testid="product-title">{product.title}</h1>
-          <div className="mt-2 flex flex-col gap-1" data-testid="product-price-container">
-            {hasOffer ? (
-              <span className="heading-md text-primary" data-testid="product-price-current">
-                {displayPrice}
-              </span>
-            ) : hasAnyPrice && variantPrice ? (
-              <span className="heading-md text-primary" data-testid="product-price-current">
-                {variantPrice.calculated_price}
-              </span>
-            ) : (
-              <span className="label-md text-secondary pt-2 pb-4" data-testid="product-price-unavailable">
-                Not available in your region
-              </span>
-            )}
-          </div>
+    <div data-testid="product-details-header">
+      {seller && (
+        <LocalizedClientLink
+          href={`/sellers/${seller.handle}`}
+          className="label-caps mb-3 inline-block text-secondary transition-colors hover:text-primary"
+          data-testid="product-seller-link"
+        >
+          {seller.name}
+        </LocalizedClientLink>
+      )}
+      <div className="flex items-start justify-between gap-4">
+        <h1 className="heading-xl text-primary" data-testid="product-title">{product.title}</h1>
+        <WishlistButton
+          productId={product.id}
+          productTitle={product.title}
+          className="mt-1 shrink-0 border"
+        />
+      </div>
+      {product.subtitle && (
+        <p className="text-lg mt-1 text-secondary" data-testid="product-subtitle">{product.subtitle}</p>
+      )}
+      {rating && rating.count > 0 && (
+        <div
+          className="mt-3 flex items-center gap-2"
+          role="img"
+          aria-label={`Rated ${rating.rating} out of 5 from ${rating.count} ${rating.count === 1 ? "review" : "reviews"}`}
+          data-testid="product-rating"
+        >
+          <StarRating rate={rating.rating} starSize={16} />
+          <span className="text-md text-secondary">
+            {rating.rating.toFixed(1)} ({rating.count})
+          </span>
         </div>
+      )}
+      <div className="mt-5" data-testid="product-price-container">
+        {hasOffer ? (
+          <span className="text-[32px] font-semibold leading-10 tracking-tight text-primary" data-testid="product-price-current">
+            {displayPrice}
+          </span>
+        ) : hasAnyPrice && variantPrice ? (
+          <span className="text-[32px] font-semibold leading-10 tracking-tight text-primary" data-testid="product-price-current">
+            {variantPrice.calculated_price}
+          </span>
+        ) : (
+          <span className="label-md text-secondary" data-testid="product-price-unavailable">
+            Not available in your region
+          </span>
+        )}
       </div>
       {hasAnyPrice && (
         <ProductVariants product={product} selectedVariant={selectedVariant} />
       )}
-      <div className="mb-4 flex gap-2">
+      <div className="mb-3 mt-6 flex gap-3">
         <div
           aria-label="Item quantity"
           role="group"
-          className="flex shrink-0 items-center rounded-sm border"
+          className="flex h-12 shrink-0 items-center rounded-sm border"
           data-testid="product-quantity-picker"
         >
           <button
             type="button"
             aria-label="Decrease quantity"
-            className="flex h-full w-10 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-full w-11 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
             disabled={isAddToCartDisabled || selectedQuantity <= 1}
             onClick={() => setQuantity(Math.max(1, selectedQuantity - 1))}
             data-testid="product-quantity-decrease"
@@ -197,7 +231,7 @@ export const ProductDetailsHeader = ({
           <span
             aria-live="polite"
             role="status"
-            className="label-md w-8 text-center tabular-nums"
+            className="label-md w-8 text-center tabular-nums text-primary"
             data-testid="product-quantity-value"
           >
             {selectedQuantity}
@@ -205,7 +239,7 @@ export const ProductDetailsHeader = ({
           <button
             type="button"
             aria-label="Increase quantity"
-            className="flex h-full w-10 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-full w-11 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
             disabled={isAddToCartDisabled || selectedQuantity >= maxQuantity}
             onClick={() => setQuantity(Math.min(maxQuantity, selectedQuantity + 1))}
             data-testid="product-quantity-increase"
@@ -213,29 +247,29 @@ export const ProductDetailsHeader = ({
             <PlusIcon size={16} />
           </button>
         </div>
-      <Button
-        onClick={handleAddToCart}
-        disabled={isAddToCartDisabled}
-        loading={isAddingItem}
-        className="w-full uppercase py-3 flex justify-center"
-        size="large"
-        data-testid="product-add-to-cart-button"
-      >
-        {!hasOffer
-          ? "NOT AVAILABLE"
-          : offerStock
-          ? "ADD TO CART"
-          : "OUT OF STOCK"}
-      </Button>
+        <Button
+          onClick={handleAddToCart}
+          disabled={isAddToCartDisabled}
+          loading={isAddingItem}
+          className="flex h-12 w-full items-center justify-center py-0"
+          size="large"
+          data-testid="product-add-to-cart-button"
+        >
+          {!hasOffer
+            ? "Not available"
+            : offerStock
+            ? "Add to cart"
+            : "Out of stock"}
+        </Button>
       </div>
       {otherOffersCount > 0 && (
         <Button
-          variant="tonal"
+          variant="outlined"
           onClick={() => setIsCompareOpen(true)}
-          className="w-full uppercase mb-4"
+          className="mb-3 h-12 w-full py-0"
           data-testid="compare-offers-button"
         >
-          {`Compare other ${otherOffersCount} offers`}
+          {`Compare ${otherOffersCount} other ${otherOffersCount === 1 ? "offer" : "offers"}`}
         </Button>
       )}
       {isCompareOpen && (
@@ -253,7 +287,8 @@ export const ProductDetailsHeader = ({
         <Chat
           user={user}
           seller={seller}
-          buttonClassNames="w-full uppercase"
+          variant="outlined"
+          buttonClassNames="h-12 w-full py-0"
           product={product}
         />
       )}

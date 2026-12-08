@@ -85,7 +85,7 @@ export const SingleOrderReturn = ({
           className="p-4 flex justify-between items-center cursor-pointer"
           onClick={() => setIsOpen(!isOpen)}
         >
-          <Heading level="h3" className="uppercase label-md !font-semibold" data-testid={testIdPrefix ? `${testIdPrefix}-status` : undefined}>
+          <Heading level="h3" className="label-md !font-semibold" data-testid={testIdPrefix ? `${testIdPrefix}-status` : undefined}>
             {item.status}
           </Heading>
           <p className="label-sm text-secondary flex gap-2" data-testid={testIdPrefix ? `${testIdPrefix}-items-count` : undefined}>
@@ -109,7 +109,7 @@ export const SingleOrderReturn = ({
           ref={contentRef}
         >
           <Divider />
-          <div className="p-4 uppercase">
+          <div className="p-4">
             <StepProgressBar steps={steps} currentStep={currentStep} />
           </div>
           <Divider />
@@ -123,7 +123,7 @@ export const SingleOrderReturn = ({
             <Chat
               user={user}
               seller={item.order.seller}
-              buttonClassNames="uppercase"
+              buttonClassNames=""
               order_id={item.order.id}
             />
           </div>

@@ -52,7 +52,7 @@ export const getCollectionByHandle = async (
   return (sdk.store.collections
     .query({
       handle,
-      fields: "*products",
+      fields: "id,title,handle,metadata",
       fetchOptions: { cache: "no-store" },
     } as never) as unknown as Promise<HttpTypes.StoreCollectionListResponse>)
     .then(({ collections }) => collections[0] ?? null)

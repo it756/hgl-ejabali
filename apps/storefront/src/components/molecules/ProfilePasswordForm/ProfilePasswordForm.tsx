@@ -90,7 +90,7 @@ const Form = ({
     <div className="p-4">
       <Heading
         level="h1"
-        className="uppercase heading-md text-primary text-center"
+        className="heading-md text-primary text-center"
       >
         Password changed
       </Heading>
@@ -99,7 +99,7 @@ const Form = ({
       </p>
       <LocalizedClientLink href="/login">
         <Button
-          className="uppercase py-3 px-6 !font-semibold w-full"
+          className="py-3 px-6 !font-semibold w-full"
           size="large"
         >
           Log in
@@ -113,7 +113,7 @@ const Form = ({
     >
       <Heading
         level="h1"
-        className="uppercase heading-md text-primary"
+        className="heading-md text-primary"
       >
         Set new password
       </Heading>
@@ -136,7 +136,7 @@ const Form = ({
         error={(confirmPasswordError || errors.confirmPassword) as FieldError}
         {...register("confirmPassword")}
       />
-      <Button className="w-full my-4 uppercase">Set new password</Button>
+      <Button className="w-full my-4">Set new password</Button>
     </form>
   )
 }

@@ -15,7 +15,7 @@ export const CartItemsHeader = ({
         <SellerAvatar photo={seller.photo} size={32} alt={seller.name} />
 
         <div className="lg:flex gap-2">
-          <p className="uppercase heading-xs">{seller.name}</p>
+          <p className="heading-xs">{seller.name}</p>
           {seller.id !== "fleek" && (
             <div className="flex items-center gap-2">
               <Divider square />

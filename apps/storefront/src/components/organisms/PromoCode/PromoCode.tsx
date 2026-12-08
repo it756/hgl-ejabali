@@ -124,7 +124,7 @@ export const PromoCode = ({ cart, defaultOpen = false }: { cart: any; defaultOpe
                 className="mt-2 h-12"
                 variant="filled"
               >
-                ACTIVATE
+                Activate
               </Button>
             </div>
           ) : (
@@ -137,7 +137,7 @@ export const PromoCode = ({ cart, defaultOpen = false }: { cart: any; defaultOpe
                 <button
                   onClick={() => handleRemoveCode(promo.code)}
                   disabled={isPending}
-                  className="text-primary transition-colors hover:text-red-500 disabled:opacity-50"
+                  className="text-primary transition-colors hover:text-negative disabled:opacity-50"
                 >
                   <BinIcon size={20} />
                 </button>

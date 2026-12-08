@@ -1,27 +1,54 @@
-import { HomeProductsCarousel } from '@/components/organisms/HomeProductsCarousel/HomeProductsCarousel';
-import { Product } from "@/types/product"
+import { HttpTypes } from '@medusajs/types';
 
+import { SectionHeading } from '@/components/molecules/SectionHeading/SectionHeading';
+import { ProductGrid } from '@/components/organisms/ProductGrid/ProductGrid';
+import { listProducts } from '@/lib/data/products';
+
+/**
+ * A titled row of product cards. Pass `products` to show a specific set;
+ * otherwise the newest products are shown.
+ */
 export const HomeProductSection = async ({
   heading,
-  locale = process.env.NEXT_PUBLIC_DEFAULT_REGION || "pl",
-  products = [],
-  home = false,
+  locale,
+  products,
+  limit = 4,
+  link,
+  priorityCount = 0
 }: {
-  heading: string
-  locale?: string
-  products?: Product[]
-  home?: boolean
+  heading: string;
+  locale: string;
+  products?: HttpTypes.StoreProduct[];
+  limit?: number;
+  link?: { href: string; label: string };
+  priorityCount?: number;
 }) => {
+  const items =
+    products ??
+    (
+      await listProducts({
+        countryCode: locale,
+        forCards: true,
+        queryParams: { limit, order: '-created_at' }
+      })
+    ).response.products;
+
+  if (!items.length) return null;
+
   return (
-    <section className="py-8 w-full">
-      <h2 className="mb-6 heading-lg font-bold tracking-tight uppercase">
-        {heading}
-      </h2>
-      <HomeProductsCarousel
+    <section
+      className="w-full"
+      data-testid="home-product-section"
+    >
+      <SectionHeading
+        title={heading}
+        link={link}
+      />
+      <ProductGrid
+        products={items.slice(0, limit)}
         locale={locale}
-        sellerProducts={products.slice(0, 4)}
-        home={home}
+        priorityCount={priorityCount}
       />
     </section>
-  )
-}
+  );
+};

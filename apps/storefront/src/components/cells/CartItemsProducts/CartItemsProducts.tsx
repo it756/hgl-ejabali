@@ -62,7 +62,7 @@ export const CartItemsProducts = ({
               <div className="flex justify-between lg:mb-4">
                 <LocalizedClientLink href={`/products/${product.product_handle}`}>
                   <div className="mb-4 w-[100px] md:w-[200px] lg:mb-0 lg:w-[280px]">
-                    <h3 className="heading-xs truncate uppercase" data-testid="cart-item-title">
+                    <h3 className="heading-xs truncate" data-testid="cart-item-title">
                       {product.product_title}
                       {product.subtitle && ` - ${product.subtitle}`}
                     </h3>

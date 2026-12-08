@@ -17,17 +17,17 @@ const variantStyles: Record<AlertVariant, { container: string; text: string; ico
   base: {
     container: 'bg-component-primary border border-primary',
     text: 'text-primary',
-    icon: '#090909'
+    icon: 'rgba(var(--content-primary))'
   },
   'base-inverse': {
     container: 'bg-tertiary border border-secondary',
     text: 'text-tertiary',
-    icon: '#fff'
+    icon: 'rgba(var(--content-tertiary))'
   },
   brand: {
     container: 'bg-action-secondary',
     text: 'text-action-on-secondary',
-    icon: '#090909'
+    icon: 'rgba(var(--content-action-on-secondary))'
   }
 };
 

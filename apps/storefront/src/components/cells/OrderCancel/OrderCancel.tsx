@@ -37,7 +37,7 @@ export const OrderCancel = ({ order }: { order: any }) => {
     <>
       <div className="md:flex justify-between items-center">
         <div className="mb-4 md:mb-0">
-          <h2 className="text-primary label-lg uppercase">Cancel Order</h2>
+          <h2 className="text-primary label-lg">Cancel Order</h2>
           <p className="text-secondary label-md max-w-sm">
             Once you place your order, you can cancel it until the seller begins
             preparation for shipment.
@@ -45,7 +45,6 @@ export const OrderCancel = ({ order }: { order: any }) => {
         </div>
         <Button
           variant="tonal"
-          className="uppercase"
           onClick={() => setOpen(true)}
         >
           Cancel
@@ -144,7 +143,7 @@ export const OrderCancel = ({ order }: { order: any }) => {
 
             <Divider className="my-4" />
             <div className="px-4">
-              <Button className="uppercase w-full" onClick={handleCancel}>
+              <Button className="w-full" onClick={handleCancel}>
                 Request cancelation
               </Button>
             </div>

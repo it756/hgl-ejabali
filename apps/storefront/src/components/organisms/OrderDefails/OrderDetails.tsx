@@ -15,12 +15,12 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
   }
 
   return (
-    <div className="border rounded-sm p-4 bg-ui-bg-subtle grid lg:grid-cols-2">
+    <div className="border rounded-sm p-4 bg-secondary grid lg:grid-cols-2">
       <Text className="mt-2">
         <span className="font-bold block">Order date</span>
         <span>{format(order.created_at, "dd-MM-yyyy")}</span>
       </Text>
-      <Text className="mt-2 text-ui-fg-interactive">
+      <Text className="mt-2 text-action">
         <span className="font-bold block">Order number</span> #
         <span>{order.display_id}</span>
       </Text>
@@ -29,7 +29,7 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
           <>
             <Text>
               Order status:{" "}
-              <span className="text-ui-fg-subtle " data-testid="order-status">
+              <span className="text-secondary" data-testid="order-status">
                 {/* TODO: Check where the statuses should come from */}
                 {/* {formatStatus(order.fulfillment_status)} */}
               </span>
@@ -37,7 +37,7 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
             <Text>
               Payment status:{" "}
               <span
-                className="text-ui-fg-subtle "
+                className="text-secondary"
                 sata-testid="order-payment-status"
               >
                 {/* {formatStatus(order.payment_status)} */}

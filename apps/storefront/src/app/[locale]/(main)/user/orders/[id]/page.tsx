@@ -40,14 +40,14 @@ async function UserPageContent({
           <LocalizedClientLink href="/user/orders">
             <Button
               variant="tonal"
-              className="label-md text-action-on-secondary uppercase flex items-center gap-2"
+              className="label-md text-action-on-secondary flex items-center gap-2"
             >
               <ArrowLeftIcon className="size-4" />
               All orders
             </Button>
           </LocalizedClientLink>
           <div className="sm:flex items-center justify-between">
-            <h1 className="heading-md uppercase my-8">
+            <h1 className="heading-md my-8">
               Order set #{orderGroup.display_id}
             </h1>
             <p className="label-md text-secondary">

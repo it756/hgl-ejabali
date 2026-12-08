@@ -103,7 +103,7 @@ export const ReportSellerForm = ({
           <div className='border-t px-4 pt-5'>
             <Button
               type='submit'
-              className='w-full py-3 uppercase'
+              className='w-full py-3'
             >
               Report Seller
             </Button>
@@ -112,7 +112,7 @@ export const ReportSellerForm = ({
       ) : (
         <div className='text-center'>
           <div className='px-4 pb-5'>
-            <h4 className='heading-lg uppercase'>
+            <h4 className='heading-lg'>
               Thank you!
             </h4>
             <p className='max-w-[466px] mx-auto mt-4 text-lg text-secondary'>
@@ -126,7 +126,7 @@ export const ReportSellerForm = ({
 
           <div className='border-t px-4 pt-5'>
             <Button
-              className='w-full py-3 uppercase'
+              className='w-full py-3'
               onClick={onClose}
             >
               Got it
